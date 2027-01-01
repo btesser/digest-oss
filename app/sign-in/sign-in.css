@@ -1,0 +1,62 @@
+.sign-in-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+}
+
+.sign-in-card {
+  display: grid;
+  gap: 18px;
+  width: min(100%, 420px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: clamp(24px, 6vw, 42px);
+}
+
+.sign-in-card h1 {
+  font:
+    400 clamp(27px, 7vw, 34px)/1.15 Georgia,
+    serif;
+}
+
+.sign-in-card p {
+  line-height: 1.6;
+  color: #535e54;
+}
+
+.sign-in-card form,
+.sign-in-card label {
+  display: grid;
+  gap: 10px;
+}
+
+.sign-in-card form {
+  gap: 16px;
+}
+
+.sign-in-card input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #c7cec0;
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 16px;
+}
+
+.sign-in-card .btn {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.sign-in-card .sign-in-error {
+  color: #903628;
+}
+
+.sign-in-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

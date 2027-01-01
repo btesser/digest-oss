@@ -1,0 +1,164 @@
+.outdoor-card {
+  padding: 17px clamp(15px, 2.4vw, 26px) 8px;
+  margin-bottom: 20px;
+}
+.outdoor-card header,
+.outdoor-card header div,
+.outdoor-scores > div > div:first-child,
+.outdoor-card summary,
+.outdoor-card dl div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.outdoor-card header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--green);
+}
+.outdoor-card h2 {
+  font:
+    normal 22px Georgia,
+    serif;
+  margin: 0;
+}
+.outdoor-card header span,
+.outdoor-card summary span,
+.outdoor-card small {
+  font-size: 12px;
+  color: #596b5c;
+  font-weight: 400;
+}
+.outdoor-scores,
+.outdoor-card dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 13px 0 4px;
+  font-size: 13px;
+}
+.outdoor-scores > div > div:first-child,
+.outdoor-card dl div {
+  justify-content: space-between;
+}
+.outdoor-card strong,
+.outdoor-card dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.outdoor-card strong {
+  font-size: 16px;
+}
+.outdoor-meter {
+  height: 5px;
+  background: #e8ede2;
+  border-radius: 4px;
+  margin-top: 5px;
+}
+.outdoor-meter i {
+  display: block;
+  height: 100%;
+  background: #51836d;
+  border-radius: inherit;
+}
+.outdoor-scores > div:last-child i {
+  background: #82699c;
+}
+.outdoor-card summary {
+  cursor: pointer;
+  color: var(--green);
+  list-style: none;
+  font-size: 13px;
+  min-height: 40px;
+}
+.outdoor-card summary::-webkit-details-marker {
+  display: none;
+}
+.outdoor-card summary span {
+  margin-left: auto;
+}
+.outdoor-card details[open] svg {
+  transform: rotate(180deg);
+}
+.outdoor-card p {
+  margin: 9px 0 12px;
+}
+.outdoor-card dl {
+  gap: 6px 24px;
+}
+.outdoor-card dl div {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.outdoor-card dd {
+  margin: 0;
+}
+.outdoor-card a {
+  display: inline-block;
+  margin: 11px 0 9px;
+  font-size: 12px;
+  color: var(--green);
+  text-decoration: underline;
+}
+@media (max-width: 1050px) {
+  .outdoor-scores,
+  .outdoor-card dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .outdoor-card summary,
+  .outdoor-scores,
+  .outdoor-card dl {
+    font-size: 12px;
+  }
+  .outdoor-card summary span,
+  .outdoor-card small {
+    font-size: 10px;
+  }
+  .outdoor-card strong {
+    font-size: 14px;
+  }
+  .outdoor-scores > div > div:first-child {
+    gap: 3px;
+  }
+}
+@media (max-width: 360px) {
+  .outdoor-scores > div > div:first-child {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+.outdoor-city h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+.outdoor-city h3 span {
+  font-size: 12px;
+  font-weight: 400;
+}
+.outdoor-card .outdoor-city dl {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 5px 0;
+}
+.outdoor-card .outdoor-city dl div {
+  flex-wrap: wrap;
+  gap: 2px 9px;
+}
+@media (max-width: 450px) {
+  .outdoor-card .outdoor-city dl div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .outdoor-city dd {
+    font-size: 16px;
+  }
+}

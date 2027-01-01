@@ -1,0 +1,57 @@
+.discard-changes {
+  flex-shrink: 0;
+  padding: 20px 24px;
+  border-top: 1px solid #c6d2bc;
+  background: #eff3e8;
+  color: #294631;
+  outline: none;
+}
+.discard-changes h3 {
+  font-size: 17px;
+  margin: 0 0 7px;
+}
+.discard-changes p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 620px;
+}
+.discard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+.discard-actions .btn {
+  min-height: 44px;
+}
+.intensity-unrecorded {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #65745c;
+  margin: 0;
+}
+.severity-heading #record-severity {
+  width: 22px;
+  height: 22px;
+  accent-color: #4f7340;
+}
+.discard-changes button:focus-visible {
+  outline: 3px solid #5c7e49;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .discard-changes {
+    padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
+  }
+  .discard-changes p {
+    font-size: 12px;
+  }
+  .discard-actions {
+    gap: 8px;
+  }
+  .discard-actions .btn {
+    flex: 1;
+    min-width: 120px;
+  }
+}

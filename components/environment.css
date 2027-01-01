@@ -1,0 +1,185 @@
+.env-card {
+  color: var(--green);
+  font-size: 13px;
+  padding-bottom: 14px;
+}
+.env-card p {
+  color: #596b5c;
+  line-height: 1.5;
+  font-size: 12px;
+}
+.env-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 14px 0 3px;
+  gap: 8px;
+}
+.env-stats div {
+  background: #f1f5eb;
+  padding: 10px 12px;
+  border-radius: 11px;
+  color: #57695a;
+}
+.env-stats b {
+  display: block;
+  font-size: 18px;
+  color: var(--green);
+  font-weight: 550;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.env-pressure {
+  grid-template-columns: repeat(5, 1fr);
+}
+.env-card h3 {
+  margin: 18px 0 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.env-card label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.env-card select {
+  width: auto;
+  font-size: 16px;
+  padding: 5px 10px;
+}
+.env-card table {
+  width: 100%;
+  text-align: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.env-card th {
+  font-weight: 500;
+}
+.env-card :is(td, th) {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.env-card th:first-child {
+  text-align: left;
+}
+.env-card dl div {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.env-check {
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  padding-top: 12px;
+}
+.env-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.env-bar strong {
+  margin-right: auto;
+  font-size: 14px;
+}
+.env-check button {
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  min-height: 38px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 0 11px;
+}
+.env-check button[aria-pressed="true"],
+.env-check .env-save {
+  background: var(--green);
+  color: white;
+}
+.env-check button:disabled:not([aria-pressed="true"]) {
+  opacity: 0.55;
+}
+.env-form {
+  max-width: 710px;
+  margin: auto;
+}
+.env-rating {
+  display: grid;
+  grid-template-columns: 140px repeat(11, 1fr);
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 9px;
+}
+.env-rating button {
+  padding: 0;
+}
+.env-form .env-bar {
+  margin-top: 17px;
+}
+@media (max-width: 650px) {
+  .env-rating {
+    grid-template-columns: repeat(11, 1fr);
+    gap: 2px;
+  }
+  .env-rating strong {
+    grid-column: 1/-1;
+    margin-bottom: 3px;
+    font-size: 13px;
+  }
+  .env-check button {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .env-rating button {
+    padding: 0;
+    border-radius: 6px;
+  }
+  .env-stats {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .env-stats div {
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .env-stats b {
+    font-size: 14px;
+  }
+  .env-card table {
+    font-size: 11px;
+  }
+  .env-bar strong {
+    width: 100%;
+  }
+  .env-bar button {
+    flex: 1;
+  }
+}
+@media (max-width: 440px) {
+  .env-stats:not(.env-pressure) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .env-card summary {
+    flex-wrap: wrap;
+  }
+}
+.plot-choice.env-plot label {
+  position: static;
+  max-width: 100%;
+  margin: 0 0 10px;
+}
+.plot-choice.env-plot select {
+  width: 100%;
+}
+.plot-choice.env-plot .plot-header {
+  padding: 0;
+}
+.plot-choice.env-plot .plot-last {
+  margin: 6px 0;
+}
+.plot-choice.env-plot p {
+  margin-top: 9px;
+}

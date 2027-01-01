@@ -1,0 +1,25 @@
+.barcode-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.barcode-picker input[hidden] {
+  display: none;
+}
+.barcode-picker button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--green);
+  background: #eaf1e6;
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.barcode-picker small {
+  font-size: 12px;
+  color: #526754;
+}

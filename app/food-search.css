@@ -1,0 +1,22 @@
+.food-search-clear {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: #4c6253;
+}
+.food-search-clear:hover {
+  background: #edf0e5;
+}
+.food-results-count {
+  font-size: 12px;
+  color: #647461;
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+.food-search:has(.food-search-clear) {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}

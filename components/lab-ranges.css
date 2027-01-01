@@ -1,0 +1,107 @@
+.lab-source {
+  margin: 8px 0;
+  color: #385849;
+  font: 12px/1.5 system-ui;
+  text-align: left;
+  white-space: normal;
+}
+.lab-source summary {
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lab-source a,
+.lab-source button {
+  display: block;
+  text-decoration: underline;
+  padding: 4px 0;
+  text-align: left;
+}
+.lab-source button[aria-pressed="true"] {
+  font-weight: bold;
+}
+.lab-source > div {
+  padding: 10px;
+  background: #f3f5ee;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.lab-source p,
+.lab-graph p,
+.lab-notice {
+  margin: 5px 0 10px;
+  font: 12px/1.5 system-ui;
+  color: #486151;
+}
+.lab-summary {
+  font: 12px/1.55 system-ui;
+  border-left: 3px solid #9db2a9;
+  padding-left: 10px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.lab-summary > div > span {
+  font-weight: 600;
+  margin-right: 5px;
+}
+.hp-labs td.lab-wrap {
+  min-width: 168px;
+  max-width: 245px;
+  white-space: normal;
+  vertical-align: top;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.lab-legend {
+  display: flex;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  font: 12px system-ui;
+  color: #203e32;
+}
+.lab-legend label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.lab-legend input {
+  accent-color: currentColor;
+  margin: 0;
+  width: 15px;
+  height: 15px;
+}
+.lab-reference {
+  color: #17679d;
+}
+.lab-performance {
+  color: #a44909;
+}
+.lab-clinical {
+  color: #7946a1;
+}
+.lab-svg {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.lab-svg svg {
+  display: block;
+  width: 100%;
+}
+.lab-svg [role="button"]:focus-visible {
+  outline: 2px solid #37765d;
+  outline-offset: -2px;
+}
+.lab-svg [role="button"]:hover rect {
+  fill: #365d4611;
+}
+.hp-labs .hp-split > div {
+  min-width: 0;
+}
+.metric-list .lab-summary {
+  max-width: 380px;
+}

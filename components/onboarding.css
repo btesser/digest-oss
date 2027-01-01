@@ -1,0 +1,89 @@
+.welcome-journal {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0 0 22px;
+  padding: 23px;
+  background: #edf3e9;
+  border: 1px solid #dce5d7;
+  color: var(--ink);
+}
+.welcome-journal > div:last-child {
+  min-width: 0;
+  flex: 1;
+}
+.welcome-journal h2 {
+  font:
+    400 24px/1.25 Georgia,
+    serif;
+  margin: 0 0 6px;
+}
+.welcome-journal p {
+  max-width: 72ch;
+  line-height: 1.6;
+  font-size: 14px;
+  margin: 5px 0;
+  color: #465c51;
+}
+.welcome-icon {
+  padding: 11px;
+  border-radius: 50%;
+  color: var(--green);
+  background: var(--paper);
+}
+.welcome-actions,
+.setup-command {
+  display: flex;
+  gap: 12px 22px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.welcome-journal button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--green);
+  font-size: 14px;
+  min-height: 34px;
+}
+.connect-setup label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  margin: 16px 0 8px;
+}
+.connect-setup select,
+.setup-command {
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid #dae3d4;
+  padding: 8px 12px;
+  min-width: 0;
+}
+.setup-command {
+  justify-content: space-between;
+  max-width: 540px;
+  font-size: 14px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .welcome-journal {
+    padding: 18px;
+  }
+  .welcome-icon {
+    display: none;
+  }
+  .welcome-actions {
+    gap: 4px 16px;
+  }
+  .connect-setup select {
+    flex: 1;
+  }
+  .setup-command {
+    gap: 4px;
+  }
+}
