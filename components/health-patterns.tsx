@@ -1,4 +1,5 @@
 "use client";
+import { experiments, rankCorrelations } from "@/lib/correlations.mts";
 import { useState } from "react";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { CartesianGrid, ResponsiveContainer, ScatterChart, Scatter, Tooltip, XAxis, YAxis } from "recharts";
@@ -16,6 +17,7 @@ import { shiftCalendarDay } from "@/lib/journal-trends";
 import "./health-patterns.css";
 
 const n = (v: number) => Number(v.toFixed(1)).toLocaleString("en-US");
+const probability = (p: number) => (p < 0.001 ? "< 0.001" : p.toPrecision(3));
 const signed = (r: number) => (r > 0 ? "+" : "") + r.toFixed(2);
 const name = (key: string) => metricByKey[key].label;
 const format = (key: string, v: number) =>
@@ -104,6 +106,11 @@ export function Discover({
   select: (q: Question) => void;
 }) {
   const [topic, setTopic] = useState("All");
+  const [filter, setFilter] = useState("All");
+  const ranked = rankCorrelations(items);
+  const plans = experiments(ranked);
+  const matches = ranked.filter((i) => topic === "All" || i.topic === topic);
+  const visible = matches.filter((i) => filter === "All" || i.evidence === filter);
   const prior = screenDays(previous);
   const available = items.filter((i) => i.r !== null);
   const top = topQuestions(items);
@@ -141,61 +148,120 @@ export function Discover({
           comparisons below.
         </p>
       )}
-      <FoodOutcomes items={items} select={select} />
-      <details className="hp-all">
-        <summary>All comparisons & missing data</summary>
-        <div className="hp-tabs">
-          {["All", "Activity", "Heart", "Sleep", "Glucose", "Gut"].map((t) => (
-            <button key={t} aria-pressed={topic === t} onClick={() => setTopic(t)}>
-              {t}
+      <section id="ranked" className="hp-all">
+        <div className="nd-row">
+          <h3>Ranked correlations</h3>
+          <select aria-label="Correlation topic" value={topic} onChange={(e) => setTopic(e.target.value)}>
+            {["All", ...new Set(items.map((i) => i.topic))].map((t) => (
+              <option key={t} value={t}>
+                {t === "All" ? "All topics" : t}
+              </option>
+            ))}
+          </select>
+        </div>
+        <p>Strongest first by absolute r. The sign shows direction. Small samples can exaggerate strength.</p>
+        <div className="hp-tabs" role="group" aria-label="Evidence">
+          {["All", "Significant", "Potential", "Weak", "Insufficient data"].map((t) => (
+            <button key={t} aria-pressed={filter === t} onClick={() => setFilter(t)}>
+              {t} · {t === "All" ? matches.length : matches.filter((i) => i.evidence === t).length}
             </button>
           ))}
         </div>
-        <div className="hp-list">
-          {items
-            .filter((i) => topic === "All" || i.topic === topic)
-            .map((i) => (
-              <button key={i.x + i.y + i.lag} disabled={!i.points.length} onClick={() => select(i)}>
-                <span>
-                  {name(i.x)} → {name(i.y)}
+        <div className="hp-list" key={topic + filter}>
+          {!visible.length && <p className="nd-empty">No matches for this topic and evidence level.</p>}
+          {visible.map((i) => (
+            <button key={i.x + i.y + i.lag} disabled={!i.points.length} onClick={() => select(i)}>
+              <span>
+                {name(i.x)} → {name(i.y)}
+                <small>
+                  {i.lag ? "Following date" : "Same date"} · {i.points.length} pairs · {i.evidence}
+                </small>
+                {i.p !== null && i.adjusted !== null && (
                   <small>
-                    {i.lag ? "Following date" : "Same date"} · {i.points.length} pairs
+                    p {probability(i.p)} · Adjusted p {probability(i.adjusted)}
                   </small>
-                </span>
-                <b>
-                  {i.r != null
-                    ? "r " + signed(i.r)
-                    : i.points.length >= minimumPairs
-                      ? "Too little variation"
-                      : i.points.length
-                        ? "Need 7 pairs"
-                        : "No overlap"}
-                </b>
-                <ChevronRight size={15} />
-              </button>
-            ))}
+                )}
+              </span>
+              <b>
+                {i.r != null
+                  ? "r " + signed(i.r)
+                  : i.points.length >= minimumPairs
+                    ? "Too little variation"
+                    : i.points.length
+                      ? "Need 7 pairs"
+                      : "No overlap"}
+              </b>
+              <ChevronRight size={15} />
+            </button>
+          ))}
         </div>
-      </details>
+      </section>
       <details className="hp-all">
         <summary>How patterns are selected</summary>
         <p>
-          These are exploratory comparisons. Screening many pairs can surface coincidences. Shared trends,
-          illness and uneven logging can affect both measures. The arrows show the comparison order and
-          don’t establish cause.
+          Significant requires at least 14 pairs and a two-sided Pearson p below 0.05 after Bonferroni
+          correction across all measurable comparisons in this period, before filtering. Potential covers
+          other estimates with |r| ≥ 0.25 or raw p below 0.05. Remaining estimates are weak. These tests
+          assume independent pairs and a bivariate normal model. Repeated days, discrete outcomes and browsing
+          multiple periods can make the estimates unreliable.
         </p>
         <p>
-          Only completed dates count. We skip incomplete food totals, days with fewer than two meals or
-          snacks for intake comparisons, and glucose days below 216 samples. Sleep and overnight heart
-          readings use the wake date. A day with no stool or symptom observation stays blank.
+          These are exploratory comparisons. Screening many pairs can surface coincidences. Shared trends,
+          illness and uneven logging can affect both measures. The arrows show the comparison order and don’t
+          establish cause.
+        </p>
+        <p>
+          Only completed dates count. We skip incomplete food totals, days with fewer than two meals or snacks
+          for intake comparisons, and glucose days below 216 samples. Sleep and overnight heart readings use
+          the wake date. A day with no stool or symptom observation stays blank.
         </p>
         <p>
           Cards favor stronger correlations with more pairs. The first choices need at least 14 pairs, |r| ≥
           0.20, the same direction in each chronological half, in the two group averages and after dropping
           any one pair. One exploratory nutrition comparison may appear with at least 7 pairs. Each group
-          needs three or more dates. The full list includes weak results and gaps. Prior periods use the
-          same rules and end the day before this period starts. They don’t affect ranking.
+          needs three or more dates. The full list includes weak results and gaps. Prior periods use the same
+          rules and end the day before this period starts. They don’t affect ranking.
         </p>
       </details>
+      <section className="hp-all" id="experiments">
+        <h3>Suggested experiments</h3>
+        {plans.length ? (
+          <>
+            <p>
+              Choose one six-day pilot within your usual diet. Skip changes that conflict with your care plan.
+              Keep other meals, activity and timing similar. Log every meal and compare the average outcome
+              for each level. Repeat before drawing conclusions.
+            </p>
+            <div className="hp-cards">
+              {plans.map(({ row, baseline, target }) => (
+                <button key={row.x} className="hp-finding" onClick={() => select(row)}>
+                  <span className="hp-meta">
+                    Dose response · {row.points.length} pairs · r {signed(row.r!)} <ArrowUpRight size={16} />
+                  </span>
+                  <strong>
+                    {name(row.x)} → {name(row.y)}
+                  </strong>
+                  <span>
+                    Alternate {baseline} g and {target} g of {name(row.x).toLowerCase()} per day (+
+                    {Math.round(100 * (target / baseline - 1))}%). Start at {baseline} g and log three days at
+                    each level.
+                  </span>
+                  <span className="hp-result">
+                    Record {name(row.y).toLowerCase()} {row.lag ? "the following day" : "that same day"}.
+                    Higher intake tracked with {row.r! > 0 ? "higher" : "lower"} values in this period.
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p>
+            No suitable dose comparison yet. Log complete meals and outcomes on at least seven paired days
+            with varied intake.
+          </p>
+        )}
+      </section>
+      <FoodOutcomes items={items} select={select} />
     </section>
   );
 }

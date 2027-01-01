@@ -774,7 +774,9 @@ function DashboardContent({
     <>
       <nav className="hp-nav" aria-label="Dashboard sections">
         {[
-          ["compare", "Correlations"],
+          ["ranked", "Correlations"],
+          ["experiments", "Experiments"],
+          ["compare", "Compare measures"],
           ["meals", "Sugar & glucose"],
           ["signals", "Gut & peptides"],
           ["lab-section", "Lab history"],

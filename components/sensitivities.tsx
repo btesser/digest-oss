@@ -48,6 +48,18 @@ export function Sensitivities({ days, history, strategy, save, openDay, today }:
     );
   const name = custom || selected || rows[0]?.query || "Wheat";
   const detail = rows.find((r) => r.query === name) ?? compare(days, name);
+  const completeWith = detail.withFood.filter((p) => !p.partial);
+  const completeOther = detail.other.filter((p) => !p.partial);
+  const average = (rows: typeof completeWith) => rows.reduce((sum, row) => sum + row.value!, 0) / rows.length;
+  const suggestOmission =
+    !possible &&
+    detail.diff !== undefined &&
+    detail.diff > 0 &&
+    !detail.stable &&
+    unit === "/10" &&
+    outcome !== "fermentation_score" &&
+    Math.min(completeWith.length, completeOther.length) >= 3 &&
+    average(completeWith) > average(completeOther);
   const prior = compare(history.slice(-2 * days.length, -days.length), name);
   const followed = afterMeals(days, name, outcome, hours, possible);
   const pinned = watch.includes(name);
@@ -196,6 +208,20 @@ export function Sensitivities({ days, history, strategy, save, openDay, today }:
               </p>
             )}
           </div>
+          {suggestOmission && (
+            <div className="st-note">
+              <strong>Suggested experiment · Three days without {name}</strong>
+              <p>
+                {metric} was higher on average for mentions in complete logs ({completeWith.length} with,{" "}
+                {completeOther.length} without). If this is an optional food you can safely skip, compare
+                three usual days with three days without it. Keep other foods and timing similar. Record every
+                meal and rate {metric.toLowerCase()} {["the same day", "the next day", "two days later"][lag]}
+                , including zero when absent. Compare the two averages. A missing mention doesn’t confirm
+                absence.
+              </p>
+              <p>Keep prescribed diets and medicines unchanged. Never reintroduce a suspected allergen.</p>
+            </div>
+          )}
           {coFoods.length > 0 && (
             <>
               <h3>Often logged together</h3>

@@ -385,3 +385,10 @@
 .hp-labs > .nd-scroll td:nth-child(2) {
   font-weight: 600;
 }
+
+#ranked,#experiments {margin-top:18px;border-top:1px solid #d1decf;scroll-margin-top:14px}
+#ranked select {border:1px solid var(--line);border-radius:8px;padding:7px;background:var(--paper);color:var(--green)}
+#ranked .hp-list {max-height:390px;font-variant-numeric:tabular-nums}
+#ranked .hp-list small {font-size:11px;line-height:1.4}
+#ranked .hp-list button>span {min-width:0;overflow-wrap:anywhere}
+#experiments .hp-finding {line-height:1.5;font-size:13px}
