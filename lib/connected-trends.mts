@@ -1,3 +1,5 @@
+import { customSeries } from "./custom-series.mts";
+
 export type Measure = { source: string; date: string; metric: string; unit: string; value: string };
 export type GlucoseDay = { day: string; samples: number; mean: number; low: number; high: number };
 export type GlucoseWindow = { daily: GlucoseDay[]; readings?: [string, number][] };
@@ -71,6 +73,7 @@ export const series = [
   ["renpho", "lean_body_mass", "Lean mass", "kg"],
   ["renpho", "body_mass_index", "BMI", "unitless"],
   ["foodmarble", "fermentation_score", "Fermentation", "score (0-10)"],
+  ...customSeries,
 ] as const;
 
 export function trendRows(metrics: Measure[], dates: string[], glucose: GlucoseDay[]) {

@@ -108,10 +108,23 @@ try {
   assert.equal((await fetchLocal("/api/journal", basic, record, "https://example.invalid")).status, 403);
   assert.equal((await fetchLocal("/api/journal", basic, record)).status, 201);
   assert.equal((await journal()).entries[0].id, record.id);
-  assert.equal(
-    (await fetchLocal("/api/dashboard?end=" + record.occurredAt.slice(0, 10), basic)).status,
-    200,
-  );
+  console.log("Checking the integration template, a correction and the dashboard series");
+  const day = record.occurredAt.slice(0, 10);
+  const input = join(tmp, "source.json");
+  for (const milliliters of [350, 475]) {
+    save(input, [{ day, milliliters }]);
+    const output = join(tmp, milliliters + ".json");
+    const convert = () => spawnSync(process.execPath, ["scripts/integration-template.mjs", input, output]);
+    assert.equal(convert().status, 0);
+    assert.equal(statSync(output).mode & 0o777, 0o600);
+    assert.equal(convert().status, 1, "Do not overwrite output");
+    command(["import", "measurements", output]);
+  }
+  const dashboard = await fetchLocal("/api/dashboard?end=" + day, basic);
+  assert.equal(dashboard.status, 200);
+  assert.equal((await dashboard.json()).at(-1).values.custom_bottle_water, 475);
+  const filtered = await fetchLocal("/api/measurements?source=custom_bottle&start=" + day + "&end=" + day, basic);
+  assert.equal((await filtered.json()).total, 1);
   console.log("Checking MCP and independent sender permissions");
   const tools = { jsonrpc: "2.0", id: 1, method: "tools/list" };
   assert.equal((await fetchLocal("/mcp", basic, tools)).status, 401);

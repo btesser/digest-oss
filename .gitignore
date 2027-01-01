@@ -54,7 +54,8 @@ credentials/
 !/public/icon-512.png
 
 # Reviewed illustrations and synthetic demo captures only.
-!/docs/demo/breakfast.webp
+!/docs/demo/connected.webp
 !/docs/demo/foods.webp
 !/docs/demo/cover.jpg
 !/docs/demo/journal.png
+!/docs/demo/correlations.png

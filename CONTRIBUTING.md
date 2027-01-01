@@ -33,7 +33,9 @@ npm audit --audit-level=high
 
 GitHub Pages serves the `docs/` folder from `main`. To preview it without starting Digest, run `python3 -m http.server 8413 --bind 127.0.0.1 --directory docs` and open [the local demo](http://127.0.0.1:8413/).
 
-Keep the demo independent of the server, storage and external services. Use only invented entries in `docs/demo/week.js`. Check that changing a portion updates Journal and Insights, that Foods can add an entry, and that a refresh restores the sample week. Never use a screenshot from a personal installation.
+Keep the demo independent of the server, storage and external services. Use only invented entries in `docs/demo/week.js` and `docs/demo/connections.js`. Check the correlation timing and missing dates, the simulated ChatGPT entry, lab selection and meal edits. Refresh to restore the sample data. Never use a screenshot from a personal installation.
+
+For a new source, start with [Add your own integration](docs/integrations.md). The daily measurement template, registry and tests work without a provider account.
 
 ## Before a commit
 

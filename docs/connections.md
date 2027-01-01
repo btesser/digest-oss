@@ -2,6 +2,8 @@
 
 The journal needs no integrations. Run `npm run connect` in a private terminal in the project folder. Pick a service by number or use a command below. Restart Digest after changes. **Connections** in the app can copy the relevant command. There is no shared service account.
 
+For the full list by data source and direction, see the [integration directory](../README.md#integrations). To connect a device with an export and no built-in connector, follow [Add your own integration](integrations.md).
+
 - Start a scheduled import immediately with `npm run sync -- throne` or replace `throne` with the service name. `npm run sync` runs all enabled jobs.
 - Check `npm run doctor` after the first run. **Configured** means credentials are present. **Last sync completed** means the last job returned successfully. Verify a date and unit in the journal too.
 - Reconnect using the original command. To stop a connection, use `npm run disconnect -- throne` with the appropriate name and restart. Remove any external client authorization separately. Previously imported records remain.
@@ -59,7 +61,7 @@ Run commands in the project folder. Keep the input files **outside the clone**. 
 
 ### Measurement example
 
-Use one source ID per reading and keep it stable for corrections. A retry with the same source, ID and metric updates the record. Supported sources are `apple_health`, `renpho`, `rythm_health` and `totem_whoop`. Preserve the original units. For Apple Health glucose explicitly attributed to Lingo, use metric `lingo_sensor_glucose`, a timestamp, and `mg/dL` or `mmol/L`.
+Use one source ID per reading and keep it stable for corrections. A retry with the same source, ID and metric updates the record. Built-in sources are `apple_health`, `renpho`, `rythm_health` and `totem_whoop`. Registered [custom daily measurements](integrations.md#the-shared-measurement-format) also work through the local importer. Preserve the original units. For Apple Health glucose explicitly attributed to Lingo, use metric `lingo_sensor_glucose`, a timestamp, and `mg/dL` or `mmol/L`.
 
 ```json
 {"measurements":[{"source":"apple_health","source_id":"example-day","date":"2024-01-02","metric":"step_count","value":1000,"unit":"steps"}]}
@@ -119,3 +121,14 @@ To bring in Apple Health, Renpho or Totem data through an assistant, authorize t
 > Read the last seven days of my journal. Import only actual measurements from the sources I have connected, preserving dates, source IDs and units. Deduplicate retries. Save a report with coverage, sample counts, gaps and possible associations. Verify the saved report. Do not infer medication use or diagnoses.
 
 If your client supports scheduling, schedule the same request there. Digest does not schedule a hosted assistant or grant it permission automatically. See [the MCP route](../app/mcp/route.ts) for the full tool list and payloads.
+
+### ChatGPT Voice
+
+Connect Digest as a [custom MCP server in ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) where your account and workspace allow it. Use a supported connection and authentication method. See [hosted clients and OAuth](hosting.md#hosted-assistant-clients-and-oauth) for the server requirements. Verify the tools in a regular chat before trying Voice.
+
+1. Start [ChatGPT Voice](https://help.openai.com/en/articles/20001274-chatgpt-voice) with Digest available. If the app is unavailable in that conversation, use [dictation](https://help.openai.com/en/articles/12168547-voice-dictation-faq) in a chat with Digest enabled.
+2. Say “Use Digest to log one bowl of tomato basil soup at 3:15 PM today. Read it back and flag any estimated amounts.” Review the requested action and approve it on screen if prompted. Check the journal date, time and serving.
+3. With a [FoodMarble bridge](#private-ingestion-endpoints) and outbound sharing enabled, check the destination after the bridge processes the meal. The ChatGPT action writes to Digest. The bridge handles FoodMarble separately.
+4. Ask “Compare my WHOOP sleep with Govee room temperature over the last 30 nights. Exclude nights with less than 75% sensor coverage. List the dates, missing nights and sample count. Save the result as a report in Digest.”
+
+The journal tool can read meals, symptoms, Throne sessions, imported measurements, sleep windows, weather, pollen and reports. The standalone Function Health and HealthEx lab archive is viewed in **Insights → Lab history** and is separate from the journal tool’s response. Only share report data with an assistant if you intend to send it to that service.

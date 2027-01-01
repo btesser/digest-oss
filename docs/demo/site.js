@@ -1,4 +1,5 @@
-import { dates, foods, macros, nutrition, sampleWeek, symptoms, weekValues } from "./week.js";
+import { dates, foods, macros, nutrition, sampleDays, symptoms, weekValues } from "./week.js";
+import { assistant, comparison, connectedDay, correlationControls, defaultComparison, labHistory } from "./connections.js";
 
 const get = (selector) => document.querySelector(selector);
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${name}"/></svg>`;
@@ -9,8 +10,10 @@ const view = get("#view");
 const dialog = get("dialog");
 const form = get("form");
 
-let week = sampleWeek();
-let day = 2;
+let days = sampleDays();
+let day = 9;
+let selection = defaultComparison();
+let marker = 0;
 let metric = "kcal";
 let noticeTimer;
 
@@ -48,7 +51,7 @@ function row(entry, index) {
 }
 
 function dailyNutrition() {
-  const totals = nutrition(week[day]);
+  const totals = nutrition(days[day]);
   const energy = totals.kcal;
   if (!energy) return '<p class="empty">Add a meal to see daily totals.</p>';
   let offset = 0;
@@ -70,10 +73,12 @@ function dailyNutrition() {
 }
 
 function chart(key) {
-  const values = weekValues(week, key);
+  const start = day < 7 ? 0 : 7;
+  const values = weekValues(days.slice(start, start + 7), key);
   const max = key === "severity" ? 10 : Math.max(1, ...values);
   const unit = key === "severity" ? " out of 10" : key === "kcal" ? " kcal" : " g";
-  return `<div class="chart ${key}">${values.map((value, i) => {
+  return `<div class="chart ${key}">${values.map((value, offset) => {
+    const i = start + offset;
     const label = value === null ? "no entry" : quantity(value) + unit;
     return `<button data-day="${i}"
       aria-current="${day === i ? "date" : "false"}" title="${dates[i]} · ${label}">
@@ -93,11 +98,11 @@ function journal() {
         <h2>${dates[day]}</h2>
         <div class="arrows">
           <button class="circle" data-day="${day - 1}" aria-label="Previous day" ${day === 0 ? "disabled" : ""}>${icon("prev")}</button>
-          <button class="circle" data-day="${day + 1}" aria-label="Next day" ${day === 6 ? "disabled" : ""}>${icon("next")}</button>
+          <button class="circle" data-day="${day + 1}" aria-label="Next day" ${day === days.length - 1 ? "disabled" : ""}>${icon("next")}</button>
         </div>
         <button class="button primary" id="new-entry">${icon("add")}Add entry</button>
       </div>
-      ${week[day].map(row).join("") || '<p class="empty">No entries yet. Try adding a meal or symptom.</p>'}
+      ${days[day].map(row).join("") || '<p class="empty">No entries yet. Try adding a meal or symptom.</p>'}
     </section>
     <aside>
       <section class="panel">
@@ -110,7 +115,7 @@ function journal() {
         <button class="link" data-view="insights">View insights ${icon("right")}</button>
       </section>
     </aside>
-  </div>`;
+  </div>${connectedDay(day)}`;
 }
 
 function library() {
@@ -122,7 +127,9 @@ function library() {
 }
 
 function insights() {
-  return `<h2>June 8–14</h2>
+  return `<div id="controls">${correlationControls(selection)}</div>
+    <div id="comparison" aria-live="polite">${comparison(days, selection)}</div>
+    <h2>June ${day < 7 ? "1–7" : "8–14"}</h2>
     <p>Select a day to see its journal. A dash means there’s no entry for that measure.</p>
     <div class="insights">
       <section class="panel">
@@ -146,9 +153,19 @@ function render(tab = "journal") {
   for (const button of document.querySelectorAll(".toolbar button[data-view]")) {
     button.setAttribute("aria-pressed", String(button.dataset.view === tab));
   }
-  view.innerHTML = { journal, foods: library, insights }[tab]();
+  view.innerHTML = {
+    journal, foods: library, insights, labs: () => labHistory(marker),
+    chat: () => assistant(day, days[day].some(e => e.example)),
+  }[tab]();
 }
-render();
+const initialView = new URLSearchParams(location.search).get("view");
+render(["journal", "chat", "labs", "foods"].includes(initialView) ? initialView : "insights");
+
+function updateComparison(focus) {
+  get("#controls").innerHTML = correlationControls(selection);
+  get("#comparison").innerHTML = comparison(days, selection);
+  get(focus).focus({ preventScroll: true });
+}
 
 get("#demo").addEventListener("click", event => {
   const button = event.target.closest("button");
@@ -158,11 +175,22 @@ get("#demo").addEventListener("click", event => {
     render(data.view);
     if (!button.isConnected) returnToTop(data.view);
   } else if (button.id === "restore") {
-    week = sampleWeek();
-    day = 2;
+    days = sampleDays();
+    day = 9;
+    selection = defaultComparison();
+    marker = 0;
     metric = "kcal";
-    render();
-    notify("Sample week restored");
+    render("insights");
+    notify("Sample data restored");
+  } else if (data.lag !== undefined) {
+    selection.lag = Number(data.lag);
+    updateComparison(`[data-lag="${data.lag}"]`);
+  } else if (button.id === "simulate") {
+    days[day].push({ kind: "meal", time: "15:15", food: 5, portions: 1, example: true });
+    days[day].sort((a,b) => a.time.localeCompare(b.time));
+    render("chat");
+    get(".conversation .link").focus();
+    notify("Sample meal saved");
   } else if (data.day !== undefined) {
     day = Number(data.day);
     render();
@@ -187,6 +215,15 @@ view.addEventListener("change", event => {
   if (event.target.id === "metric") {
     metric = event.target.value;
     get("#trends").innerHTML = chart(metric);
+  } else if (event.target.id === "first" || event.target.id === "second") {
+    const { id, value } = event.target;
+    if (id === "first" && value === selection.second) selection.second = selection.first;
+    selection[id] = value;
+    updateComparison("#" + id);
+  } else if (event.target.id === "marker") {
+    marker = Number(event.target.value);
+    render("labs");
+    get("#marker").focus({ preventScroll: true });
   }
 });
 
@@ -209,7 +246,7 @@ function fields(entry) {
 }
 
 function edit(index, food) {
-  const entries = week[day];
+  const entries = days[day];
   const existing = entries[index];
   const entry = existing ?? { kind: "meal", food, time: "15:30", portions: 1 };
   get("#dialog-title").textContent = existing ? "Edit entry" : "Add entry";

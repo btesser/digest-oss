@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#faf8f1">
-  <meta name="description" content="Try a week in Digest, an open-source food and gut journal. Log sample meals, follow symptoms and explore trends before setting up your own private journal.">
-  <meta property="og:title" content="Digest · A food &amp; gut journal that stays yours">
-  <meta property="og:description" content="Explore an interactive sample week, then start your own self-hosted journal.">
+  <meta name="description" content="Connect FoodMarble, Throne, WHOOP, Renpho, labs and more in a self-hosted journal. Explore correlations and try a simulated ChatGPT voice log.">
+  <meta property="og:title" content="Digest · Your health apps, in one journal">
+  <meta property="og:description" content="Compare data across devices and try logging a meal with ChatGPT in a fictional two-week journal.">
   <meta property="og:image" content="https://btesser.github.io/digest-oss/demo/cover.jpg">
-  <title>Digest · A self-hosted food &amp; gut journal</title>
+  <title>Digest · Your health apps, in one journal</title>
   <link rel="icon" href="./demo/leaf.svg">
   <link rel="stylesheet" href="./demo/site.css">
   <script type="module" src="./demo/site.js"></script>
@@ -22,7 +22,6 @@
       <g id="out"><path d="M5 19 19 5M6 5h13v13"/></g>
       <g id="right"><path d="M4 12h16m-7-7 7 7-7 7"/></g>
       <g id="down"><path d="M12 4v16m-7-7 7 7 7-7"/></g>
-      <g id="terminal"><path d="m4 5 7 7-7 7m9-1h7"/></g>
       <g id="book"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></g>
       <g id="apple"><path d="M12 8c4-3 10-1 9 5-1 5-3 10-7 8q-2-1-4 0c-4 2-6-3-7-8-1-6 5-8 9-5Zm0 0c0-2-1-4-3-5m4 2c0-2 2-3 5-3-1 2-3 3-5 3Z"/></g>
       <g id="chart"><path d="M5 20v-6m7 6V4m7 16V9" stroke-width="2.6"/></g>
@@ -34,8 +33,8 @@
       <g id="meal"><path d="M3 3v6a3.5 3.5 0 0 0 7 0V3M6.5 3v18m13 0V3c-4 1-5 6-5 11h5"/></g>
       <g id="symptom"><path d="M2 12h5l3-9 4 18 3-9h5"/></g>
       <g id="bowel"><path d="M12 2C9 7 5 10 5 14a7 7 0 0 0 14 0c0-4-4-7-7-12Z"/></g>
-      <g id="shield"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5l8-3ZM8 11l3 3 5-5"/></g>
-      <g id="phone"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></g>
+      <g id="lab"><path d="M8 3h8m-6 0v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 14h8"/></g>
+      <g id="mic"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></g>
       <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v.5"/></g>
     </defs>
   </svg>
@@ -45,29 +44,31 @@
     </a>
     <nav aria-label="Site">
       <a href="#demo">Demo</a>
-      <a href="#features">Features</a>
+      <a href="#integrations">Integrations</a>
       <a href="#setup">Setup</a>
-      <a class="github" href="https://github.com/btesser/digest-oss"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg>GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#out"/></svg></a>
+      <a class="github" aria-label="GitHub" href="https://github.com/btesser/digest-oss"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg>GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#out"/></svg></a>
     </nav>
   </header>
   <main class="wrap">
     <section class="hero">
       <div>
-        <h1>A food &amp; gut journal<br><em>that stays yours.</em></h1>
-        <p>Log meals, track symptoms, and spot patterns in a private, open-source journal you host yourself.</p>
+        <h1>Your health apps,<br><em>in one journal.</em></h1>
+        <p>Connect FoodMarble, Throne, WHOOP, Renpho and more. Dictate meals to ChatGPT, import labs and explore correlations in a journal you host yourself.</p>
         <div class="actions">
           <a href="#demo" class="button primary">Try the demo <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#down"/></svg></a>
-          <a href="#setup" class="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#terminal"/></svg>Get started</a>
+          <a href="#integrations" class="button">See integrations <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#right"/></svg></a>
         </div>
       </div>
-      <img src="./demo/breakfast.webp" alt="Watercolor of a berry yogurt bowl, a gingham napkin and an open journal" width="1774" height="887" fetchpriority="high">
+      <img src="./demo/connected.webp" alt="Watercolor of a meal, fitness band and room sensor around a journal with two overlapping trends" width="1470" height="735" fetchpriority="high">
     </section>
     <section id="demo" aria-label="Interactive demo" tabindex="-1">
       <div class="toolbar">
         <nav aria-label="Demo views">
-          <button data-view="journal" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#book"/></svg>Journal</button>
+          <button data-view="insights" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chart"/></svg>Insights</button>
+          <button data-view="journal" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#book"/></svg>Journal</button>
+          <button data-view="chat" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mic"/></svg>ChatGPT</button>
+          <button data-view="labs" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#lab"/></svg>Labs</button>
           <button data-view="foods" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#apple"/></svg>Foods</button>
-          <button data-view="insights" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chart"/></svg>Insights</button>
         </nav>
         <div class="demo-info">
           <span>Sample data</span>
@@ -78,29 +79,49 @@
         <noscript>Enable JavaScript to explore the sample journal.</noscript>
       </div>
     </section>
-    <p class="caption">This demo uses fictional entries. Changes stay in this tab and disappear on refresh.</p>
-    <section id="features">
-      <h2>Inside your own journal</h2>
-      <div class="columns">
+    <p class="caption">This demo uses fictional data and simulated connections. Changes stay in this tab and disappear on refresh.</p>
+    <section id="integrations">
+      <h2>How your apps connect</h2>
+      <p>Some devices offer an API. Others give you a file, or let you share readings through another app. Digest brings those records together by date and keeps the source of each reading.</p>
+      <div class="directory">
         <article>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#book"/></svg>
-          <h3>Keep the details</h3>
-          <p>Attach a meal photo, reuse a recipe, or record how you felt. Read it all back in one timeline.</p>
-          <a href="https://github.com/btesser/digest-oss/blob/main/docs/journal.md">Journal guide <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#right"/></svg></a>
+          <small>Read &amp; write</small>
+          <h3>ChatGPT</h3>
+          <p>Dictate a meal, check the saved entry, then ask which nights had the highest humidity and how you slept. Save a report with dates and gaps.</p>
+          <a href="https://github.com/btesser/digest-oss/blob/main/docs/connections.md#assistant-access-over-mcp">Connect through MCP →</a>
         </article>
         <article>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#phone"/></svg>
-          <h3>Log from your phone</h3>
-          <p>Pair an iPhone or Android device over private HTTPS. A shortcut takes you straight to a new entry.</p>
-          <a href="https://github.com/btesser/digest-oss/blob/main/mobile/README.md">Mobile setup <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#right"/></svg></a>
+          <small>Two-way with a bridge</small>
+          <h3>FoodMarble</h3>
+          <p>Bring breath readings and check-ins into Digest. Enable the outbound feed so your own bridge can carry eligible meals and symptoms back to FoodMarble.</p>
+          <a href="https://github.com/btesser/digest-oss/blob/main/docs/connections.md#private-ingestion-endpoints">Set up a bridge →</a>
         </article>
         <article>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#shield"/></svg>
-          <h3>Choose what connects</h3>
-          <p>Keep your journal on your computer. Bring in sleep, glucose, or air quality data when you want more context.</p>
-          <a href="https://github.com/btesser/digest-oss/blob/main/docs/connections.md">Optional connections <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#right"/></svg></a>
+          <small>Scheduled import</small>
+          <h3>Throne &amp; WHOOP</h3>
+          <p>Match Throne sessions to bowel entries using personal API access. Compare gut scores with WHOOP sleep and recovery from Totem or a ZIP export.</p>
+          <a href="https://github.com/btesser/digest-oss/blob/main/docs/connections.md#scheduled-imports">Schedule imports →</a>
+        </article>
+        <article>
+          <small>Home &amp; weather</small>
+          <h3>Govee, Levoit &amp; Open-Meteo</h3>
+          <p>See room temperature, humidity and particles during your sleep window. Check outdoor weather, air quality and local pollen for the same dates.</p>
+          <a href="https://github.com/btesser/digest-oss/blob/main/docs/connections.md#indoor-air">Add environmental data →</a>
+        </article>
+        <article>
+          <small>Files &amp; assistant imports</small>
+          <h3>Renpho, Apple Health &amp; Lingo</h3>
+          <p>Import weight, body composition and activity through files or a separately connected assistant. Bring in Lingo glucose readings to explore the hours after meals.</p>
+          <a href="https://github.com/btesser/digest-oss/blob/main/docs/connections.md#file-imports">Import measurements →</a>
+        </article>
+        <article>
+          <small>Lab history</small>
+          <h3>Function Health, HealthEx &amp; Rythm</h3>
+          <p>Import reviewed lab results and revisit the weeks around each draw. Keep the units, test methods and reference intervals supplied by the original report.</p>
+          <a href="https://github.com/btesser/digest-oss/blob/main/docs/connections.md#lab-archive-example">Prepare lab data →</a>
         </article>
       </div>
+      <p>Have a different device? <a href="https://github.com/btesser/digest-oss/blob/main/docs/integrations.md">Build an integration with the working template →</a></p>
     </section>
     <section id="setup">
       <div>
@@ -118,6 +139,7 @@ npm start</code></pre>
   </main>
   <footer class="wrap">
     <span>Digest is for personal recordkeeping and does not provide medical advice.</span>
+    <a href="https://github.com/btesser/digest-oss/blob/main/mobile/README.md">Mobile apps</a>
     <a href="https://github.com/btesser/digest-oss/blob/main/SECURITY.md">Privacy &amp; security</a>
     <a href="https://github.com/btesser/digest-oss/blob/main/LICENSE">MIT license</a>
   </footer>

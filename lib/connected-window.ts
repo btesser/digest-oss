@@ -18,7 +18,7 @@ export function connectedWindow(
 
   const metrics = db
     .prepare(
-      "SELECT source,date,metric,value,unit FROM measurements WHERE user_id=? AND (source IN ('foodmarble','totem_whoop','renpho',?) OR source='apple_health' AND metric IN ('apple_exercise_time','exercise_time','step_count','resting_heart_rate','time_in_daylight','environmental_audio_exposure')) AND " +
+      "SELECT source,date,metric,value,unit FROM measurements WHERE user_id=? AND (source IN ('foodmarble','totem_whoop','renpho',?) OR source GLOB 'custom_*' OR source='apple_health' AND metric IN ('apple_exercise_time','exercise_time','step_count','resting_heart_rate','time_in_daylight','environmental_audio_exposure')) AND " +
         measurementRangeSql,
     )
     .all(user, citySource, ...measurementBounds(start, end)) as Measure[];
