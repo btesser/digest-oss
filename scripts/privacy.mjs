@@ -16,6 +16,13 @@ const top = new Set([
   "postcss.config.mjs",
 ]);
 const sources = [
+  /^mobile\/(README\.md|\.gitignore)$/,
+  /^mobile\/android\/(settings\.gradle|gradle\.properties|app\/build\.gradle)$/,
+  /^mobile\/android\/app\/src\/main\/(AndroidManifest|res\/(drawable\/leaf|values\/strings|xml\/(files|shortcuts|extraction)))\.xml$/,
+  /^mobile\/android\/app\/src\/main\/java\/org\/digestjournal\/mobile\/[A-Za-z]+\.java$/,
+  /^mobile\/ios\/(project\.yml|Digest\.xcodeproj\/project\.pbxproj)$/,
+  /^mobile\/ios\/Digest\/([A-Za-z]+\.swift|Info\.plist|Assets\.xcassets\/(AppIcon\.appiconset\/)?Contents\.json)$/,
+
   /^(app|components|lib|db)\/[\w./[\]-]+\.(css|tsx?|mts)$/,
   /^scripts\/(whoop\/)?[\w-]+\.(mjs|mts|py)$/,
   /^tests\/[\w.-]+\.mjs$/,
@@ -28,6 +35,10 @@ const sources = [
 ];
 // Approved icons are generated from the leaf vector. Never accept arbitrary photos in their place.
 const icons = new Map([
+  [
+    "mobile/ios/Digest/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+    "a0ac33d92295d52ba913fc021cb55d1fc8ce7c208801edc739d1d784bb225030",
+  ],
   ["public/icon-192.png", "6720fefb097879320955d49ff1157cee989bba942497ec017b99baec1e30fcae"],
   ["public/icon-512.png", "6852975a29f9e5f51fda7a9e9d56a37aba3c8dcb1aa164f284bc1ca5eb712f66"],
 ]);

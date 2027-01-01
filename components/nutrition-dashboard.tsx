@@ -1,4 +1,5 @@
 "use client";
+import { saveCSV } from "@/lib/mobile-export";
 
 import { useEffect, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Download } from "lucide-react";
@@ -673,12 +674,7 @@ function DailyData({ days, available, openDay }: WindowProps) {
     ]
       .map((row) => row.join(","))
       .join("\r\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `digest-${days[0].day}-${days.at(-1)!.day}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    saveCSV(`digest-${days[0].day}-${days.at(-1)!.day}.csv`, csv);
   }
   return (
     <section className="nd-panel">

@@ -20,3 +20,26 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm audit --audit-level=high
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: xcodebuild -quiet -project mobile/ios/Digest.xcodeproj -scheme Digest -destination 'generic/platform=iOS Simulator' build
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+      - run: gradle -p mobile/android :app:assembleDebug :app:lintDebug

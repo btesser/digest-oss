@@ -1,0 +1,12 @@
+<resources>
+    <string name="meal">Log meal</string>
+    <string name="stool">Log bowel movement</string>
+    <string name="symptom">Log symptom</string>
+    <string name="routine">Open routine</string>
+    <style name="DigestTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#365b49</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#f7f6f2</item>
+        <item name="android:windowBackground">#f7f6f2</item>
+    </style>
+</resources>

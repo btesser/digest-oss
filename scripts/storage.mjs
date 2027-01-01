@@ -55,6 +55,8 @@ export function inspect(file = database) {
         "reports",
         "substances",
         "digest_passkeys",
+        "digest_phones",
+        "digest_phone_pairing",
       ])
         db.prepare("SELECT 1 FROM " + name + " LIMIT 0").all();
       requireThat(!db.prepare("PRAGMA foreign_key_check").get(), "Database references failed validation.");
@@ -126,7 +128,13 @@ export async function snapshot(c, automatic = false) {
     const db = new DatabaseSync(file);
     try {
       db.exec("PRAGMA secure_delete=ON");
-      for (const table of ["digest_passkeys", "digest_browser_sessions", "digest_passkey_challenges"])
+      for (const table of [
+        "digest_passkeys",
+        "digest_browser_sessions",
+        "digest_passkey_challenges",
+        "digest_phones",
+        "digest_phone_pairing",
+      ])
         if (db.prepare("SELECT 1 FROM sqlite_master WHERE name=?").get(table))
           db.exec("DELETE FROM " + table);
       db.exec("PRAGMA wal_checkpoint(TRUNCATE)");

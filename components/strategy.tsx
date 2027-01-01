@@ -1,4 +1,5 @@
 "use client";
+import { saveCSV } from "@/lib/mobile-export";
 import { useState } from "react";
 import { ArrowUpRight, ChevronRight, Download, Scale, Settings2 } from "lucide-react";
 import {
@@ -478,11 +479,7 @@ function DayReview({
     ]
       .map((r) => r.join(","))
       .join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = "digest-strategy-" + end + ".csv";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    saveCSV("digest-strategy-" + end + ".csv", csv);
   }
   const row = qualify(focused, strategy);
   return (

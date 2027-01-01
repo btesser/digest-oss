@@ -1,0 +1,18 @@
+# Native source and asset catalogs, with all build and signing output kept local.
+!android/app/src/main/**/*.xml
+!ios/Digest/Assets.xcassets/**/Contents.json
+!ios/Digest/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+.gradle/
+.idea/
+build/
+local.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+*.ipa
+*.mobileprovision
+*.xcuserstate
+xcuserdata/
+DerivedData/
+*.xcworkspace/

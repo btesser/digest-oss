@@ -1,4 +1,7 @@
 "use client";
+import { PairedPhones } from "./paired-phones";
+import { PhoneJournal, PhoneNavigation, usePhoneLayout } from "./phone-journal";
+import "./phone.css";
 import { Environment } from "@/components/environment";
 import { OutdoorAllergens } from "@/components/outdoor-allergens";
 import type { cityCoverage } from "@/lib/pollen-history.mts";
@@ -226,7 +229,13 @@ function Toggle({
   );
 }
 
-export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: boolean }) {
+export default function Digest({
+  passkeysEnabled = false,
+  paired = false,
+}: {
+  passkeysEnabled?: boolean;
+  paired?: boolean;
+}) {
   const [state, setState] = useState<State>(initial),
     [tab, setTab] = useState<Tab>("journal"),
     [day, setDay] = useState(dateKey()),
@@ -241,6 +250,15 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
     [draft, setDraft] = useState<JournalInput | null>(null),
     [showAdd, setShowAdd] = useState(false),
     [install, setInstall] = useState(false);
+  const phone = usePhoneLayout();
+  const [addRoutine, setAddRoutine] = useState(false);
+  const [overview, setOverview] = useState(false);
+  function goTo(tab: Tab, add = false) {
+    setAddRoutine(add);
+    setTab(tab);
+    setShowAdd(false);
+    window.scrollTo(0, 0);
+  }
   const [section, setSection] = useState<Section>("Overview");
   function explore(value: Section) {
     setSection(value);
@@ -266,6 +284,7 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
   const codexReview = state.connections?.photoReviewProvider === "codex_cli";
   const dailyReport = state.connections?.dailyReportScheduled;
   function openConnectedDay(value: string) {
+    if (tab !== "journal") setOverview(false);
     setDay(value);
     setQuery("");
     setFilter("all");
@@ -318,14 +337,23 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
   }
   useEffect(() => {
     refresh();
-    if ("serviceWorker" in navigator)
+    if (!paired && "serviceWorker" in navigator)
       navigator.serviceWorker.register(digestPath("/sw.js")).catch(() => {});
   }, []);
   useEffect(() => {
+    if (!paired) return;
+    const resume = () => {
+      if (document.visibilityState !== "visible" || document.querySelector('[role="dialog"]')) return;
+      if (tab === "journal" || tab === "routine") void refresh();
+    };
+    document.addEventListener("visibilitychange", resume);
+    return () => document.removeEventListener("visibilitychange", resume);
+  }, [paired, tab]);
+  useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(""), 6000);
+    const timer = setTimeout(() => setToast(""), phone ? 2800 : 6000);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [toast, phone]);
   function open(kind: Kind, cannabis = false) {
     setShowAdd(false);
     const details: JournalInput["details"] = { analysisStatus: "not_analyzed" };
@@ -420,6 +448,10 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
       setArchiveBusy(false);
     }
   }
+  const recentMeals = useMemo(
+    () => state.entries.filter((e) => e.kind === "meal").sort(compareEntriesNewestFirst),
+    [state.entries],
+  );
   const meals = daily.filter((e) => e.kind === "meal"),
     stools = daily.filter((e) => e.kind === "stool"),
     symptoms = daily.filter((e) => e.kind === "symptom");
@@ -485,6 +517,23 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
       notify("Ask ChatGPT: Sync Totem and Health into my Digest journal and save a report.");
     }
   }
+  useEffect(() => {
+    if (loading || loadError) return;
+    function shortcut() {
+      const action = location.hash.slice(1);
+      if (!["meal", "stool", "symptom", "routine"].includes(action)) return;
+      history.replaceState(null, "", location.pathname + location.search);
+      if (document.querySelector('[role="dialog"]')) {
+        notify("Finish your open entry first.");
+        return;
+      }
+      if (action === "routine") goTo("routine");
+      else open(action as Kind);
+    }
+    shortcut();
+    window.addEventListener("hashchange", shortcut);
+    return () => window.removeEventListener("hashchange", shortcut);
+  }, [loading, loadError, draft, pref]);
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -533,6 +582,7 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
       </aside>
       <div className="main-shell">
         <header className="topbar">
+          {phone && <Brand />}
           <div className="breadcrumb">
             My wellbeing <span>/</span> <strong>{nav.find((n) => n.id === tab)?.label}</strong>
           </div>
@@ -580,359 +630,385 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
           )}
           {tab === "journal" && (
             <>
-              <section className="page-heading journal-heading">
-                <div>
-                  <Label>YOUR FOOD & GUT JOURNAL</Label>
-                  <h1>
-                    {day === today ? (pref.name ? `Today, ${pref.name}.` : "Today.") : "Your journal."}
-                  </h1>
-                  <p>Meals, how you feel, and the details that matter.</p>
-                </div>
-                <div className="journal-date-tools">
-                  <label className="date-picker">
-                    <Clock size={16} />
-                    <input
-                      aria-label="Journal date"
-                      type="date"
-                      max={today}
-                      value={day}
-                      onChange={(e) => {
-                        if (e.target.value) {
-                          setDay(e.target.value);
-                          setQuery("");
-                        }
-                      }}
-                    />
-                  </label>
-                  {day !== today && (
-                    <button
-                      className="btn secondary"
-                      onClick={() => {
-                        setDay(today);
-                        setQuery("");
-                      }}
-                    >
-                      Today
-                    </button>
-                  )}
-                </div>
-              </section>
-              {!loading && !loadError && !state.entries.length && (
-                <Welcome
-                  zone={pref.timezone}
-                  settings={() => setTab("settings")}
-                  connect={() => setTab("connections")}
+              {phone ? (
+                <PhoneJournal
+                  day={day}
+                  today={today}
+                  week={day < week[0] ? Array.from({ length: 7 }, (_, i) => shiftDay(day, i - 6)) : week}
+                  entries={entriesByDay}
+                  select={openConnectedDay}
+                  items={state.substances}
+                  log={logSubstance}
+                  routine={() => goTo("routine", state.substances.length === 0)}
+                  open={open}
+                  details={overview}
+                  showDetails={setOverview}
                 />
-              )}
-              <div className="quick-grid">
-                {(
-                  [
-                    {
-                      kind: "meal",
-                      title: "Meal or snack",
-                      sub: "Photo + supplements",
-                      color: "peach",
-                      icon: Utensils,
-                    },
-                    {
-                      kind: "stool",
-                      title: "Bowel movement",
-                      sub: "Photo + a quick check",
-                      color: "sage",
-                      icon: Droplets,
-                    },
-                    {
-                      kind: "symptom",
-                      title: "How you’re feeling",
-                      sub: "Notice a symptom",
-                      color: "lavender",
-                      icon: Activity,
-                    },
-                    {
-                      kind: "medication",
-                      title: "Dose or change",
-                      sub: "Peptides, doses & changes",
-                      color: "sand",
-                      icon: Pill,
-                    },
-                    {
-                      kind: "medication",
-                      title: "Cannabis",
-                      sub: "Amount, route, THC & CBD",
-                      color: "sage",
-                      icon: Pill,
-                    },
-                  ] as const
-                ).map((q) => (
-                  <button
-                    className="quick-card"
-                    key={q.title}
-                    onClick={() => open(q.kind, q.title === "Cannabis")}
-                  >
-                    <span className={`icon-tile ${q.color}`}>
-                      <q.icon size={21} strokeWidth={1.7} />
-                    </span>
-                    <span>
-                      <strong>{q.title}</strong>
-                      <small>{q.sub}</small>
-                    </span>
-                    <Plus size={17} className="quick-plus" />
-                  </button>
-                ))}
-              </div>
-              <NutritionShortcuts
-                entries={daily}
-                day={day}
-                strategy={pref.strategy ?? emptyStrategy}
-                go={explore}
-              />
-              <DailyNutritionView
-                entries={state.entries}
-                day={day}
-                strategy={pref.strategy}
-                entriesLimited={state.entriesLimited}
-                onExplore={() => explore("Overview")}
-              />
-              <Environment key={day} day={day} />
-              {state.outdoor && <OutdoorAllergens day={day} status={state.outdoor} />}
-              <SleepAir day={day} />
-              {state.lingo && <GlucoseDayChart day={day} entries={daily} metrics={state.measurements} />}
-              <div className="journal-grid">
-                <section className="card timeline-card">
-                  <div className="section-head">
-                    <div className="heading-with-dot">
-                      <span className="tiny-dot" />
-                      <h2>{allDates ? "Search results" : "Your timeline"}</h2>
+              ) : (
+                <>
+                  <section className="page-heading journal-heading">
+                    <div>
+                      <Label>YOUR FOOD & GUT JOURNAL</Label>
+                      <h1>
+                        {day === today ? (pref.name ? `Today, ${pref.name}.` : "Today.") : "Your journal."}
+                      </h1>
+                      <p>Meals, how you feel, and the details that matter.</p>
                     </div>
-                    <div className="day-control">
-                      <button
-                        aria-label="Previous day"
-                        onClick={() => {
-                          setDay(shiftDay(day, -1));
-                          setQuery("");
-                        }}
-                      >
-                        <ChevronLeft size={17} />
-                      </button>
-                      <span>{day === today ? "Today" : shortDate(day)}</span>
-                      <button
-                        aria-label="Next day"
-                        disabled={day >= today}
-                        onClick={() => {
-                          setDay(shiftDay(day, 1));
-                          setQuery("");
-                        }}
-                      >
-                        <ChevronRight size={17} />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="filter-row">
-                    <div className="filter-scroll">
-                      {[
-                        { id: "all", label: "All entries" },
-                        { id: "meal", label: "Meals" },
-                        { id: "stool", label: "Bowel movements" },
-                        { id: "symptom", label: "Symptoms" },
-                        { id: "medication", label: "Meds & more" },
-                        { id: "cannabis", label: "Cannabis" },
-                      ].map((f) => (
-                        <button
-                          key={f.id}
-                          onClick={() => setFilter(f.id)}
-                          aria-pressed={filter === f.id}
-                          className={filter === f.id ? "filter active" : "filter"}
-                        >
-                          {f.label}
-                        </button>
-                      ))}
-                    </div>
-                    <label className="search-field journal-search">
-                      <Search size={17} />
-                      <input
-                        aria-label="Search journal"
-                        placeholder="Search meals, symptoms, notes…"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                      />
-                      {query && (
-                        <button aria-label="Clear search" onClick={() => setQuery("")}>
-                          <X size={16} />
-                        </button>
-                      )}
-                    </label>
-                    {searching && (
-                      <label className="search-scope">
-                        Search in
-                        <select
-                          aria-label="Search date range"
-                          value={searchScope}
-                          onChange={(e) => setSearchScope(e.target.value)}
-                        >
-                          <option value="all">All loaded dates</option>
-                          <option value="day">Selected day</option>
-                        </select>
-                      </label>
-                    )}
-                  </div>
-                  {!searching && filter === "all" && <FoodMarbleDay tests={dailyBreaths} />}
-                  {!searching && (filter === "all" || filter === "stool") && latestThroneDay && (
-                    <ThroneDay
-                      sessions={dailyThroneStools}
-                      latestDayLabel={shortDate(latestThroneDay)}
-                      onLatest={() => setDay(latestThroneDay)}
-                    />
-                  )}
-                  {loading && state.entries.length === 0 ? (
-                    <div className="empty">
-                      <Loader2 className="spin" size={25} />
-                      <p>Opening your journal…</p>
-                    </div>
-                  ) : visible.length ? (
-                    <div className="timeline">
-                      {searching && (
-                        <p className="search-summary" role="status">
-                          {visible.length} {visible.length === 1 ? "match" : "matches"}
-                          {allDates ? " across loaded dates" : " on this day"}
-                          {state.entriesLimited && allDates
-                            ? " · load older entries to search further"
-                            : ""}
-                        </p>
-                      )}
-                      {visible.slice(0, matchLimit).map((e) => (
-                        <EntryCard
-                          key={e.id}
-                          entry={e}
-                          showDate={allDates}
-                          hidden={pref.hideStoolPhotos}
-                          onEdit={() => setDraft(e)}
+                    <div className="journal-date-tools">
+                      <label className="date-picker">
+                        <Clock size={16} />
+                        <input
+                          aria-label="Journal date"
+                          type="date"
+                          max={today}
+                          value={day}
+                          onChange={(e) => {
+                            if (e.target.value) {
+                              setDay(e.target.value);
+                              setQuery("");
+                            }
+                          }}
                         />
-                      ))}
-                      {visible.length > matchLimit && (
+                      </label>
+                      {day !== today && (
                         <button
-                          className="btn secondary more-results"
-                          onClick={() => setMatchLimit((n) => n + 50)}
-                        >
-                          Show more matches ({visible.length - matchLimit})
-                        </button>
-                      )}
-                    </div>
-                  ) : !searching &&
-                    ((filter === "all" && dailyBreaths.length) ||
-                      ((filter === "all" || filter === "stool") && dailyThroneStools.length)) ? null : (
-                    <div className="empty">
-                      <div className="empty-art">
-                        <span />
-                        <Utensils size={27} strokeWidth={1.4} />
-                        <span />
-                      </div>
-                      <h3>
-                        {query || filter !== "all" ? "No matching entries" : "A fresh page for your day"}
-                      </h3>
-                      <p>
-                        {query || filter !== "all"
-                          ? "Try another filter, date, or search."
-                          : "Start with a meal, a moment, or how you feel.\nYour daily picture will come together here."}
-                      </p>
-                      <button className="text-btn" onClick={() => open("meal")}>
-                        Add your first entry <ArrowRight size={16} />
-                      </button>
-                    </div>
-                  )}
-                  {state.entriesLimited && (
-                    <div className="archive-loader">
-                      <p>
-                        Older entries are available. Load them to include earlier dates in search and
-                        totals.
-                      </p>
-                      <button className="btn secondary" disabled={archiveBusy} onClick={loadArchive}>
-                        {archiveBusy ? (
-                          <Loader2 size={15} className="spin" />
-                        ) : (
-                          <ArrowDownToLine size={15} />
-                        )}{" "}
-                        {archiveBusy ? "Loading…" : "Load older entries"}
-                      </button>
-                    </div>
-                  )}
-                  <div className="timeline-footer">
-                    <ShieldCheck size={14} />
-                    <span>Your observations stay yours. You can edit any entry.</span>
-                  </div>
-                </section>
-                <aside className="right-stack">
-                  <section className="card snapshot">
-                    <div className="section-head">
-                      <h2>{day === today ? "The day so far" : shortDate(day)}</h2>
-                      <span className="muted-dot" />
-                    </div>
-                    <div className="stat-grid">
-                      <div>
-                        <span className="stat-icon peach">
-                          <Utensils size={15} />
-                        </span>
-                        <strong>{meals.length}</strong>
-                        <small>Meals & snacks</small>
-                      </div>
-                      <div>
-                        <span className="stat-icon sage">
-                          <Droplets size={15} />
-                        </span>
-                        <strong>
-                          {dailyThroneStools.length +
-                            stools.filter((entry) => !linkedStoolNotes.has(entry.id)).length}
-                        </strong>
-                        <small>Bowel movements</small>
-                      </div>
-                      <div>
-                        <span className="stat-icon sand">
-                          <Pill size={15} />
-                        </span>
-                        <strong>{enzymes}</strong>
-                        <small>Confirmed capsules</small>
-                      </div>
-                      <div>
-                        <span className="stat-icon lavender">
-                          <Activity size={15} />
-                        </span>
-                        <strong>{symptoms.length}</strong>
-                        <small>Symptom entries</small>
-                      </div>
-                    </div>
-                  </section>
-                  <section className="card consistency">
-                    <div className="section-head">
-                      <h2>Showing up for yourself</h2>
-                      <Leaf size={17} />
-                    </div>
-                    <p>
-                      <strong>{loggedDays} of 7</strong> days with a little check-in.
-                    </p>
-                    <div className="week-row">
-                      {week.map((d) => (
-                        <button
-                          key={d}
+                          className="btn secondary"
                           onClick={() => {
-                            setDay(d);
+                            setDay(today);
                             setQuery("");
                           }}
-                          aria-label={`View ${d}`}
-                          className={`${entriesByDay.has(d) ? "has-entry" : ""} ${d === day ? "selected" : ""}`}
                         >
-                          <small>
-                            {new Date(d + "T12:00:00Z").toLocaleDateString("en-US", {
-                              weekday: "narrow",
-                              timeZone: "UTC",
-                            })}
-                          </small>
-                          <span>{entriesByDay.has(d) ? <Check size={15} /> : Number(d.slice(-2))}</span>
+                          Today
                         </button>
-                      ))}
+                      )}
                     </div>
                   </section>
-                  <JournalFollowups entries={state.entries} onOpen={setDraft} />
-                </aside>
-              </div>
+                  {!loading && !loadError && !state.entries.length && (
+                    <Welcome
+                      zone={pref.timezone}
+                      settings={() => setTab("settings")}
+                      connect={() => setTab("connections")}
+                    />
+                  )}
+                  <div className="quick-grid">
+                    {(
+                      [
+                        {
+                          kind: "meal",
+                          title: "Meal or snack",
+                          sub: "Photo + supplements",
+                          color: "peach",
+                          icon: Utensils,
+                        },
+                        {
+                          kind: "stool",
+                          title: "Bowel movement",
+                          sub: "Photo + a quick check",
+                          color: "sage",
+                          icon: Droplets,
+                        },
+                        {
+                          kind: "symptom",
+                          title: "How you’re feeling",
+                          sub: "Notice a symptom",
+                          color: "lavender",
+                          icon: Activity,
+                        },
+                        {
+                          kind: "medication",
+                          title: "Dose or change",
+                          sub: "Peptides, doses & changes",
+                          color: "sand",
+                          icon: Pill,
+                        },
+                        {
+                          kind: "medication",
+                          title: "Cannabis",
+                          sub: "Amount, route, THC & CBD",
+                          color: "sage",
+                          icon: Pill,
+                        },
+                      ] as const
+                    ).map((q) => (
+                      <button
+                        className="quick-card"
+                        key={q.title}
+                        onClick={() => open(q.kind, q.title === "Cannabis")}
+                      >
+                        <span className={`icon-tile ${q.color}`}>
+                          <q.icon size={21} strokeWidth={1.7} />
+                        </span>
+                        <span>
+                          <strong>{q.title}</strong>
+                          <small>{q.sub}</small>
+                        </span>
+                        <Plus size={17} className="quick-plus" />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {(!phone || overview) && (
+                <>
+                  <NutritionShortcuts
+                    entries={daily}
+                    day={day}
+                    strategy={pref.strategy ?? emptyStrategy}
+                    go={explore}
+                  />
+                  <DailyNutritionView
+                    entries={state.entries}
+                    day={day}
+                    strategy={pref.strategy}
+                    entriesLimited={state.entriesLimited}
+                    onExplore={() => explore("Overview")}
+                  />
+                  <Environment key={day} day={day} />
+                  {state.outdoor && <OutdoorAllergens day={day} status={state.outdoor} />}
+                  <SleepAir day={day} />
+                  {state.lingo && (
+                    <GlucoseDayChart day={day} entries={daily} metrics={state.measurements} />
+                  )}
+                </>
+              )}
+              {(!phone || !overview) && (
+                <div className="journal-grid">
+                  <section className="card timeline-card">
+                    <div className="section-head">
+                      <div className="heading-with-dot">
+                        <span className="tiny-dot" />
+                        <h2>{allDates ? "Search results" : "Your timeline"}</h2>
+                      </div>
+                      <div className="day-control">
+                        <button
+                          aria-label="Previous day"
+                          onClick={() => {
+                            setDay(shiftDay(day, -1));
+                            setQuery("");
+                          }}
+                        >
+                          <ChevronLeft size={17} />
+                        </button>
+                        <span>{day === today ? "Today" : shortDate(day)}</span>
+                        <button
+                          aria-label="Next day"
+                          disabled={day >= today}
+                          onClick={() => {
+                            setDay(shiftDay(day, 1));
+                            setQuery("");
+                          }}
+                        >
+                          <ChevronRight size={17} />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="filter-row">
+                      <div className="filter-scroll">
+                        {[
+                          { id: "all", label: "All entries" },
+                          { id: "meal", label: "Meals" },
+                          { id: "stool", label: "Bowel movements" },
+                          { id: "symptom", label: "Symptoms" },
+                          { id: "medication", label: "Meds & more" },
+                          { id: "cannabis", label: "Cannabis" },
+                        ].map((f) => (
+                          <button
+                            key={f.id}
+                            onClick={() => setFilter(f.id)}
+                            aria-pressed={filter === f.id}
+                            className={filter === f.id ? "filter active" : "filter"}
+                          >
+                            {f.label}
+                          </button>
+                        ))}
+                      </div>
+                      <label className="search-field journal-search">
+                        <Search size={17} />
+                        <input
+                          aria-label="Search journal"
+                          placeholder="Search meals, symptoms, notes…"
+                          value={query}
+                          onChange={(e) => setQuery(e.target.value)}
+                        />
+                        {query && (
+                          <button aria-label="Clear search" onClick={() => setQuery("")}>
+                            <X size={16} />
+                          </button>
+                        )}
+                      </label>
+                      {searching && (
+                        <label className="search-scope">
+                          Search in
+                          <select
+                            aria-label="Search date range"
+                            value={searchScope}
+                            onChange={(e) => setSearchScope(e.target.value)}
+                          >
+                            <option value="all">All loaded dates</option>
+                            <option value="day">Selected day</option>
+                          </select>
+                        </label>
+                      )}
+                    </div>
+                    {!searching && filter === "all" && <FoodMarbleDay tests={dailyBreaths} />}
+                    {!searching && (filter === "all" || filter === "stool") && latestThroneDay && (
+                      <ThroneDay
+                        sessions={dailyThroneStools}
+                        latestDayLabel={shortDate(latestThroneDay)}
+                        onLatest={() => setDay(latestThroneDay)}
+                      />
+                    )}
+                    {loading && state.entries.length === 0 ? (
+                      <div className="empty">
+                        <Loader2 className="spin" size={25} />
+                        <p>Opening your journal…</p>
+                      </div>
+                    ) : visible.length ? (
+                      <div className="timeline">
+                        {searching && (
+                          <p className="search-summary" role="status">
+                            {visible.length} {visible.length === 1 ? "match" : "matches"}
+                            {allDates ? " across loaded dates" : " on this day"}
+                            {state.entriesLimited && allDates
+                              ? " · load older entries to search further"
+                              : ""}
+                          </p>
+                        )}
+                        {visible.slice(0, matchLimit).map((e) => (
+                          <EntryCard
+                            key={e.id}
+                            entry={e}
+                            showDate={allDates}
+                            hidden={pref.hideStoolPhotos}
+                            onEdit={() => setDraft(e)}
+                          />
+                        ))}
+                        {visible.length > matchLimit && (
+                          <button
+                            className="btn secondary more-results"
+                            onClick={() => setMatchLimit((n) => n + 50)}
+                          >
+                            Show more matches ({visible.length - matchLimit})
+                          </button>
+                        )}
+                      </div>
+                    ) : !searching &&
+                      ((filter === "all" && dailyBreaths.length) ||
+                        ((filter === "all" || filter === "stool") && dailyThroneStools.length)) ? null : (
+                      <div className="empty">
+                        <div className="empty-art">
+                          <span />
+                          <Utensils size={27} strokeWidth={1.4} />
+                          <span />
+                        </div>
+                        <h3>
+                          {query || filter !== "all" ? "No matching entries" : "A fresh page for your day"}
+                        </h3>
+                        <p>
+                          {query || filter !== "all"
+                            ? "Try another filter, date, or search."
+                            : "Start with a meal, a moment, or how you feel.\nYour daily picture will come together here."}
+                        </p>
+                        <button className="text-btn" onClick={() => open("meal")}>
+                          Add your first entry <ArrowRight size={16} />
+                        </button>
+                      </div>
+                    )}
+                    {state.entriesLimited && (
+                      <div className="archive-loader">
+                        <p>
+                          Older entries are available. Load them to include earlier dates in search and
+                          totals.
+                        </p>
+                        <button className="btn secondary" disabled={archiveBusy} onClick={loadArchive}>
+                          {archiveBusy ? (
+                            <Loader2 size={15} className="spin" />
+                          ) : (
+                            <ArrowDownToLine size={15} />
+                          )}{" "}
+                          {archiveBusy ? "Loading…" : "Load older entries"}
+                        </button>
+                      </div>
+                    )}
+                    <div className="timeline-footer">
+                      <ShieldCheck size={14} />
+                      <span>Your observations stay yours. You can edit any entry.</span>
+                    </div>
+                  </section>
+                  <aside className="right-stack">
+                    <section className="card snapshot">
+                      <div className="section-head">
+                        <h2>{day === today ? "The day so far" : shortDate(day)}</h2>
+                        <span className="muted-dot" />
+                      </div>
+                      <div className="stat-grid">
+                        <div>
+                          <span className="stat-icon peach">
+                            <Utensils size={15} />
+                          </span>
+                          <strong>{meals.length}</strong>
+                          <small>Meals & snacks</small>
+                        </div>
+                        <div>
+                          <span className="stat-icon sage">
+                            <Droplets size={15} />
+                          </span>
+                          <strong>
+                            {dailyThroneStools.length +
+                              stools.filter((entry) => !linkedStoolNotes.has(entry.id)).length}
+                          </strong>
+                          <small>Bowel movements</small>
+                        </div>
+                        <div>
+                          <span className="stat-icon sand">
+                            <Pill size={15} />
+                          </span>
+                          <strong>{enzymes}</strong>
+                          <small>Confirmed capsules</small>
+                        </div>
+                        <div>
+                          <span className="stat-icon lavender">
+                            <Activity size={15} />
+                          </span>
+                          <strong>{symptoms.length}</strong>
+                          <small>Symptom entries</small>
+                        </div>
+                      </div>
+                    </section>
+                    <section className="card consistency">
+                      <div className="section-head">
+                        <h2>Showing up for yourself</h2>
+                        <Leaf size={17} />
+                      </div>
+                      <p>
+                        <strong>{loggedDays} of 7</strong> days with a little check-in.
+                      </p>
+                      <div className="week-row">
+                        {week.map((d) => (
+                          <button
+                            key={d}
+                            onClick={() => {
+                              setDay(d);
+                              setQuery("");
+                            }}
+                            aria-label={`View ${d}`}
+                            className={`${entriesByDay.has(d) ? "has-entry" : ""} ${d === day ? "selected" : ""}`}
+                          >
+                            <small>
+                              {new Date(d + "T12:00:00Z").toLocaleDateString("en-US", {
+                                weekday: "narrow",
+                                timeZone: "UTC",
+                              })}
+                            </small>
+                            <span>{entriesByDay.has(d) ? <Check size={15} /> : Number(d.slice(-2))}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                    <JournalFollowups entries={state.entries} onOpen={setDraft} />
+                  </aside>
+                </div>
+              )}
               <div className="setup-strip">
                 <span className="icon-tile small lavender">
                   <Sparkles size={17} />
@@ -1089,6 +1165,7 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
                 title="Connections"
                 description="Check syncs, reconnect devices, and manage imports."
               />
+              <PairedPhones />
               <ConnectionSetup enabled={state.connections?.enabled ?? []} />
               <div className="connections-grid">
                 <Connection
@@ -1246,7 +1323,13 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
           )}
           {tab === "foods" && <FoodsLibrary />}
           {tab === "routine" && (
-            <Routine items={state.substances || []} onSave={saveSubstance} onLog={logSubstance} />
+            <Routine
+              startNew={addRoutine}
+              events={entriesByDay.get(today) ?? []}
+              items={state.substances || []}
+              onSave={saveSubstance}
+              onLog={logSubstance}
+            />
           )}
           {tab === "settings" && (
             <>
@@ -1266,7 +1349,7 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
                 codexReview={codexReview}
                 allowance={state.aiAllowance?.reservedCents || 0}
                 onSave={savePrefs}
-                onInstall={() => setInstall(true)}
+                onInstall={paired ? undefined : () => setInstall(true)}
               />
             </>
           )}
@@ -1280,23 +1363,19 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
           </footer>
         </main>
       </div>
-      <nav className="mobile-nav">
-        {nav.map((n) => (
-          <button
-            key={n.id}
-            onClick={() => {
-              setTab(n.id);
-              if (n.id === "insights") window.scrollTo(0, 0);
-            }}
-            aria-current={tab === n.id ? "page" : undefined}
-            className={tab === n.id ? "active" : ""}
-          >
-            <n.icon size={20} />
-            <span>{n.label}</span>
-          </button>
-        ))}
-      </nav>
-      {toast && (
+      {phone && (
+        <PhoneNavigation
+          tab={tab}
+          go={goTo}
+          open={open}
+          meals={recentMeals}
+          repeat={(meal) => {
+            open("meal");
+            setDraft((current) => (current ? copyMeal(current, meal) : null));
+          }}
+        />
+      )}
+      {toast && !draft && (
         <div className="toast" role="status">
           <Check size={17} />
           {toast}
@@ -1312,7 +1391,7 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
           )}
           initial={draft}
           substances={state.substances || []}
-          recentMeals={state.entries.filter((e) => e.kind === "meal").sort(compareEntriesNewestFirst)}
+          recentMeals={recentMeals}
           preferences={pref}
           aiReady={aiReady}
           existing={state.entries.find((e) => e.id === draft.id)}
@@ -1320,6 +1399,7 @@ export default function Digest({ passkeysEnabled = false }: { passkeysEnabled?: 
           onSaved={async (saved) => {
             const isNew = !state.entries.some((e) => e.id === saved.id);
             setDraft(null);
+            setOverview(false);
             setDay(dateKey(saved.occurredAt));
             setQuery("");
             setFilter("all");
@@ -1616,7 +1696,7 @@ function Settings({
   codexReview: boolean;
   allowance: number;
   onSave: (p: Preferences) => Promise<void>;
-  onInstall: () => void;
+  onInstall?: () => void;
 }) {
   const [v, setV] = useState(p),
     [busy, setBusy] = useState(false);
@@ -1766,13 +1846,13 @@ function Settings({
           </div>
           <a
             className="btn secondary"
-            href="/api/reminders"
+            href={digestPath("/api/reminders")}
             download
             onClick={(e) => {
               if (JSON.stringify(v) !== JSON.stringify(p)) {
                 e.preventDefault();
                 onSave(v).then(() => {
-                  window.location.href = "/api/reminders";
+                  window.location.href = digestPath("/api/reminders");
                 });
               }
             }}
@@ -1812,16 +1892,18 @@ function Settings({
             JSON export includes photo download links. Photos require sign-in.
           </small>
         </section>
-        <section className="card setting-card">
-          <div className="section-head">
-            <h2>At home on your iPhone</h2>
-            <Plus size={18} />
-          </div>
-          <p className="muted">Keep your journal one tap away on your Home Screen.</p>
-          <button className="btn secondary full-width" onClick={onInstall}>
-            Add to Home Screen <ArrowRight size={16} />
-          </button>
-        </section>
+        {onInstall && (
+          <section className="card setting-card">
+            <div className="section-head">
+              <h2>At home on your iPhone</h2>
+              <Plus size={18} />
+            </div>
+            <p className="muted">Keep your journal one tap away on your Home Screen.</p>
+            <button className="btn secondary full-width" onClick={onInstall}>
+              Add to Home Screen <ArrowRight size={16} />
+            </button>
+          </section>
+        )}
         <section className="budget-card">
           <Label>OPTIONAL PHOTO REVIEW</Label>
           <h3>{aiReady ? "Review enabled" : "Review is off"}</h3>
@@ -1836,6 +1918,34 @@ function Settings({
       </aside>
     </div>
   );
+}
+
+function copyMeal(current: JournalInput, meal: JournalEntry): JournalInput {
+  if (!meal.details.meal) return current;
+  const copy: MealBreakdown = structuredClone(meal.details.meal);
+  copy.consumption = "planned";
+  copy.components.forEach((c) => {
+    c.quantity.basis = "previous_meal";
+    c.quantity.notes = "Portion carried over from the saved meal. Confirm today’s amount.";
+  });
+  copy.memory_entry_ids = [meal.id];
+  copy.assumptions = [
+    ...copy.assumptions,
+    "Recipe and quantities came from a previous meal. Confirm today's portions and changes.",
+  ].slice(-20);
+  return {
+    ...current,
+    title: meal.title,
+    details: {
+      ...current.details,
+      meal: copy,
+      ingredients: mealIngredients(copy),
+      reusedMealId: meal.id,
+      enzymeConfirmed: false,
+      fodzyme: null,
+      lactaid: null,
+    },
+  };
 }
 
 function LogModal({
@@ -1879,7 +1989,9 @@ function LogModal({
     keepEditingButton = useRef<HTMLButtonElement>(null),
     closeTrigger = useRef<HTMLElement | null>(null);
   const [beforeInterpretation, setBeforeInterpretation] = useState<JournalInput | null>(null);
-  const [rememberDefaults, setRememberDefaults] = useState(!existing);
+  // A quick event should leave an existing routine preset intact unless the user opts in.
+  const rememberInitially = !existing && !initial.details.substanceId;
+  const [rememberDefaults, setRememberDefaults] = useState(rememberInitially);
   const extraInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null),
     cameraInput = useRef<HTMLInputElement>(null),
@@ -1893,7 +2005,7 @@ function LogModal({
     JSON.stringify(v) !== original.current ||
     Boolean(photo) ||
     Boolean(message.trim()) ||
-    rememberDefaults !== !existing;
+    rememberDefaults !== rememberInitially;
   useEffect(() => {
     const before = document.activeElement as HTMLElement;
     dialog.current?.focus();
@@ -2045,31 +2157,7 @@ function LogModal({
   }
   function repeatMeal(id: string) {
     const meal = recentMeals.find((e) => e.id === id);
-    if (!meal?.details.meal) return;
-    const copy: MealBreakdown = JSON.parse(JSON.stringify(meal.details.meal));
-    copy.consumption = "planned";
-    copy.components.forEach((c) => {
-      c.quantity.basis = "previous_meal";
-      c.quantity.notes = "Portion carried over from the saved meal; confirm today’s amount.";
-    });
-    copy.memory_entry_ids = [meal.id];
-    copy.assumptions = [
-      ...copy.assumptions,
-      "Repeated meal: quantities and recipe carried over; confirm today's portion and changes.",
-    ].slice(-20);
-    setV((current) => ({
-      ...current,
-      title: meal.title,
-      details: {
-        ...current.details,
-        meal: copy,
-        ingredients: mealIngredients(copy),
-        reusedMealId: meal.id,
-        enzymeConfirmed: false,
-        fodzyme: null,
-        lactaid: null,
-      },
-    }));
+    if (meal) setV((current) => copyMeal(current, meal));
   }
   async function save() {
     setBusy(true);
@@ -2673,6 +2761,27 @@ function LogModal({
                 )}
               </>
             )}
+            {v.kind === "medication" && !existing && d.substanceId && (
+              <div className="phone-event">
+                <strong>{d.medication}</strong>
+                <p>
+                  {d.doseRecord?.numberOfUnits != null ? doseSummary(d.doseRecord) : "Amount not recorded"}{" "}
+                  {d.route}
+                </p>
+                <small>Review the event and amount before saving.</small>
+                <div className="phone-segments">
+                  {(["taken", "skipped", "planned"] as const).map((event) => (
+                    <button
+                      key={event}
+                      aria-pressed={d.change === event}
+                      onClick={() => detail({ change: event })}
+                    >
+                      {event}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {v.kind === "medication" && (
               <>
                 <div className="symptom-intro icon-tile sand">
@@ -2685,6 +2794,7 @@ function LogModal({
                     value={d.substanceId || ""}
                     onChange={(e) => {
                       const item = substances.find((s) => s.id === e.target.value);
+                      setRememberDefaults(!existing && !item);
                       if (item)
                         detail({
                           cannabisStrain: undefined,

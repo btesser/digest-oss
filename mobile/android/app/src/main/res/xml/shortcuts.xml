@@ -1,0 +1,18 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="meal" android:shortcutShortLabel="@string/meal" android:icon="@drawable/leaf">
+        <intent android:action="org.digestjournal.mobile.meal" android:targetPackage="org.digestjournal.mobile"
+            android:targetClass="org.digestjournal.mobile.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="symptom" android:shortcutShortLabel="@string/symptom" android:icon="@drawable/leaf">
+        <intent android:action="org.digestjournal.mobile.symptom" android:targetPackage="org.digestjournal.mobile"
+            android:targetClass="org.digestjournal.mobile.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="stool" android:shortcutShortLabel="@string/stool" android:icon="@drawable/leaf">
+        <intent android:action="org.digestjournal.mobile.stool" android:targetPackage="org.digestjournal.mobile"
+            android:targetClass="org.digestjournal.mobile.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="routine" android:shortcutShortLabel="@string/routine" android:icon="@drawable/leaf">
+        <intent android:action="org.digestjournal.mobile.routine" android:targetPackage="org.digestjournal.mobile"
+            android:targetClass="org.digestjournal.mobile.MainActivity" />
+    </shortcut>
+</shortcuts>

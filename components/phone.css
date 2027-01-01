@@ -1,0 +1,526 @@
+.phone-pair > div > svg {
+  display: block;
+  background: white;
+  width: min(100%, 240px);
+  margin: 12px auto;
+}
+.phone-row {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.phone-row small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.6;
+}
+.phone-pair .btn {
+  margin: 10px 5px 0 0;
+}
+.phone-event {
+  display: none;
+}
+@media (max-width: 760px) {
+  .app-shell .content {
+    padding: 16px 16px calc(94px + env(safe-area-inset-bottom));
+  }
+  .app-shell .topbar {
+    padding: 0 16px;
+    height: 52px;
+    background: var(--bg);
+  }
+  .topbar .brand {
+    font-size: 25px;
+    letter-spacing: -1px;
+    gap: 7px;
+  }
+  .topbar .brandmark {
+    width: 29px;
+    height: 29px;
+  }
+  .topbar .brandmark svg {
+    width: 18px;
+  }
+  .topbar .breadcrumb,
+  .topbar .add-wrap,
+  .app-footer,
+  .phone-journal ~ .setup-strip,
+  .log-fields .symptom-intro {
+    display: none;
+  }
+  .app-shell .refresh,
+  .modal-header .icon-btn,
+  .modal-footer .btn,
+  .routine-editor .btn,
+  .routine-item .btn,
+  .phone-pair .btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .phone-date,
+  .phone-routine-link,
+  .phone-sheet > div:first-child,
+  .phone-sheet > button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .phone-date h1 {
+    font:
+      500 33px/1.3 Georgia,
+      serif;
+    letter-spacing: -1px;
+    margin-right: auto;
+  }
+  .phone-date label,
+  .phone-date button {
+    font-size: 13px;
+    color: var(--green);
+    min-height: 44px;
+  }
+  .phone-date label {
+    display: flex;
+    align-items: center;
+    position: relative;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .phone-date input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  .phone-date input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .phone-week {
+    margin: 10px 0 21px;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .phone-week button {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 9px 1px 6px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 14px;
+  }
+  .phone-week small,
+  .phone-actions button {
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .phone-week small {
+    opacity: 0.82;
+  }
+  .phone-week i {
+    height: 4px;
+    width: 4px;
+    border-radius: 50%;
+  }
+  .phone-week .logged {
+    background: currentColor;
+  }
+  .phone-week [aria-pressed="true"] {
+    background: var(--green);
+    color: white;
+  }
+  .phone-journal h2,
+  .phone-sheet h2 {
+    font:
+      500 22px Georgia,
+      serif;
+    letter-spacing: -0.5px;
+  }
+  .phone-actions {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    margin: 12px -4px 18px;
+  }
+  .phone-actions button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 0 0 5px;
+  }
+  .phone-actions button:active,
+  .phone-presets button:active {
+    transform: scale(0.94);
+  }
+  .phone-actions .icon-tile {
+    height: 48px;
+    width: min(100%, 54px);
+    border-radius: 17px;
+  }
+  .phone-routine-link {
+    min-height: 46px;
+    width: 100%;
+    font-weight: 600;
+    border-top: 1px solid var(--line);
+  }
+  .phone-routine-link small {
+    margin-left: auto;
+    font-weight: 500;
+    color: var(--green);
+  }
+  .phone-presets {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 0 16px 6px;
+    margin: 0 -16px;
+    scrollbar-width: none;
+  }
+  .phone-presets button {
+    border: 1px solid #dce3d6;
+    background: var(--paper);
+    border-radius: 15px;
+    text-align: left;
+    padding: 12px;
+    min-width: 128px;
+    max-width: 75%;
+    flex: none;
+  }
+  .phone-presets small,
+  .phone-presets strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .phone-presets small {
+    margin-top: 4px;
+    color: #516858;
+  }
+  .phone-segments {
+    display: flex;
+    margin: 13px 0 16px;
+    background: #e7eae0;
+    border-radius: 14px;
+    padding: 4px;
+  }
+  .phone-segments button {
+    flex: 1;
+    border-radius: 11px;
+    font-size: 13px;
+    min-height: 40px;
+    font-weight: 500;
+    text-transform: capitalize;
+  }
+  .phone-segments [aria-pressed="true"] {
+    background: var(--paper);
+    box-shadow: 0 2px 4px #233d2910;
+  }
+  .phone-event {
+    display: block;
+    border-radius: 16px;
+    background: #e6ede0;
+    padding: 16px;
+    overflow-wrap: anywhere;
+  }
+  .phone-event strong {
+    font:
+      500 22px Georgia,
+      serif;
+  }
+  .phone-event p {
+    margin: 7px 0;
+  }
+  .phone-event .phone-segments {
+    margin-bottom: 0;
+    background: #d9e2d2;
+  }
+  .phone-nav {
+    z-index: 55;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: #fffefa;
+    border-top: 1px solid #e2e5d9;
+    padding: 5px 5px calc(7px + env(safe-area-inset-bottom));
+  }
+  .phone-nav button {
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 52px;
+    color: #617067;
+  }
+  .phone-nav [aria-current] {
+    color: #214c36;
+    font-weight: 700;
+  }
+  .phone-nav [aria-current] svg {
+    stroke-width: 2.5;
+  }
+  .phone-nav .phone-log {
+    gap: 2px;
+    font-weight: 600;
+  }
+  .phone-nav .phone-log svg {
+    background: var(--green);
+    border-radius: 22px;
+    width: 51px;
+    height: 36px;
+    padding: 5px;
+    color: white;
+  }
+  .phone-shade {
+    background: #20342766;
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: end;
+    z-index: 90;
+  }
+  .phone-sheet {
+    background: var(--paper);
+    border-radius: 24px 24px 0 0;
+    width: 100%;
+    padding: 13px 20px calc(20px + env(safe-area-inset-bottom));
+  }
+  .phone-sheet > div:first-child {
+    justify-content: space-between;
+  }
+  .phone-sheet > div:first-child button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  .phone-sheet > button {
+    width: 100%;
+    border-top: 1px solid var(--line);
+    min-height: 57px;
+    font-size: 16px;
+    gap: 14px;
+  }
+  .phone-sheet > button svg:last-child {
+    margin-left: auto;
+  }
+  .app-shell .toast {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    z-index: 70;
+  }
+  .app-shell .photo-picker {
+    padding: 12px 4px;
+    min-height: 0;
+  }
+  .log-modal .photo-picker > span,
+  .log-modal .photo-picker > h3,
+  .log-modal .photo-picker > p {
+    display: none;
+  }
+  .log-modal .photo-picker button,
+  .log-modal .symptom-options button,
+  .log-modal .confirm-enzyme {
+    min-height: 44px;
+  }
+  .app-shell input:not([type="checkbox"]):not([type="radio"]),
+  .app-shell textarea,
+  .app-shell select {
+    font-size: 16px;
+    min-width: 0;
+  }
+  .app-shell .phone-date input {
+    font-size: 16px;
+  }
+  .app-shell .routine-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell .routine-item {
+    padding: 16px;
+    overflow-wrap: anywhere;
+  }
+  .app-shell .routine-item .section-head {
+    margin-bottom: 10px;
+  }
+  .app-shell .routine-item h2 {
+    margin-top: 0;
+  }
+  .app-shell .routine-item dl {
+    margin: 12px 0;
+  }
+  .app-shell .routine-info {
+    margin-bottom: 16px;
+  }
+  .app-shell .log-body {
+    overscroll-behavior: contain;
+  }
+  .app-shell .modal-footer {
+    flex-wrap: wrap;
+  }
+}
+.phone-pair {
+  margin-bottom: 20px;
+}
+.phone-pair code {
+  overflow-wrap: anywhere;
+}
+.routine-last {
+  background: var(--sage);
+  color: var(--green);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .phone-repeat {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .app-shell .routine-heading {
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .routine-heading .eyebrow,
+  .routine-heading p {
+    display: none;
+  }
+  .routine-heading .btn {
+    min-height: 44px;
+  }
+  .app-shell .routine-toolbar .search-field {
+    display: flex;
+    gap: 9px;
+    margin: 0;
+    min-height: 46px;
+    width: 100%;
+    max-width: none;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 7px 12px;
+  }
+  .app-shell .routine-toolbar .filter-scroll {
+    order: 1;
+  }
+  .app-shell .routine-toolbar {
+    gap: 10px;
+  }
+  .app-shell .filter-scroll button {
+    font-size: 12px;
+    min-height: 42px;
+    color: #52604f;
+  }
+  .app-shell .routine-info p {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #475845;
+  }
+  .app-shell .routine-editor input,
+  .app-shell .routine-editor select {
+    min-height: 43px;
+  }
+  .app-shell .timeline .entry-time,
+  .app-shell .timeline .entry-tags span {
+    font-size: 11px;
+  }
+  .app-shell .timeline .entry-title strong {
+    font-size: 15px;
+  }
+  .app-shell .timeline-card .section-head h2 {
+    font-size: 16px;
+  }
+  .app-shell .timeline-card .section-head {
+    padding: 14px 16px;
+  }
+  .app-shell .timeline-card .day-control button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+  .app-shell .timeline-card .search-field input {
+    min-height: 36px;
+    padding: 3px;
+  }
+  .app-shell .log-modal .symptom-options button {
+    color: #425743;
+    font-size: 13px;
+  }
+  .app-shell .log-modal .symptom-options .selected {
+    color: white;
+    background: var(--green);
+  }
+  .phone-sheet {
+    max-height: 90dvh;
+    overflow: auto;
+  }
+  .phone-sheet h3 {
+    font:
+      500 17px Georgia,
+      serif;
+    padding-bottom: 10px;
+  }
+  .phone-sheet > button svg:last-child {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 760px) {
+  .app-shell .settings-grid,
+  .settings-grid .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell .settings-stack,
+  .settings-stack .two-fields > *,
+  .settings-stack .form-grid > * {
+    min-width: 0;
+  }
+  .app-shell .settings-stack .two-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app-shell .setting-card {
+    padding: 16px;
+  }
+  .app-shell .window-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    font-size: 13px;
+  }
+  .app-shell .window-row > span:first-child {
+    grid-column: 1/-1;
+    width: auto;
+    color: var(--green);
+  }
+  .app-shell .window-row input {
+    width: 100%;
+    min-height: 44px;
+    padding: 5px;
+  }
+  .app-shell .setting-card .muted,
+  .app-shell .settings-row small {
+    font-size: 13px;
+    color: #52604f;
+  }
+  .app-shell .setting-card label,
+  .app-shell .settings-row strong {
+    font-size: 14px;
+  }
+  .app-shell .settings-stack .btn {
+    white-space: normal;
+  }
+  .app-shell .routine-toolbar .filter-scroll button {
+    font-size: 12px;
+    min-height: 44px;
+  }
+  .app-shell .routine-fields > .two-fields:first-of-type {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

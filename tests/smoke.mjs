@@ -64,14 +64,17 @@ try {
       body: body instanceof FormData ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(10000),
     });
-  server = spawn(process.execPath, [cli, "start"], { env, stdio: "ignore" });
-  for (let i = 0; i < 150; i++) {
-    try {
-      if ((await fetchLocal("/api/journal")).status === 401) break;
-    } catch {}
-    assert.equal(server.exitCode, null, "Server startup failed");
-    await delay(200);
+  async function startServer() {
+    server = spawn(process.execPath, [cli, "start"], { env, stdio: "ignore" });
+    for (let i = 0; i < 150; i++) {
+      try {
+        if ((await fetchLocal("/api/journal")).status === 401) break;
+      } catch {}
+      assert.equal(server.exitCode, null, "Server startup failed");
+      await delay(200);
+    }
   }
+  await startServer();
   for (const path of ["/", "/api/journal", "/api/export", "/api/foods", "/api/labs", "/api/measurements"])
     assert.equal((await fetchLocal(path)).status, 401, path);
   console.log("Checking authentication, an empty journal, photos, origin guards and dashboard");
@@ -81,6 +84,7 @@ try {
     assert.equal(r.status, 200);
     return r.json();
   };
+  assert.equal((await fetchLocal("/api/phones", basic, {})).status, 403);
   const empty = await journal();
   assert.equal(empty.entries.length, 0);
   assert.equal(empty.connections.liveAI, "setup_required");
@@ -146,6 +150,59 @@ try {
   const c = read(join(restored, "settings.json"));
   assert(c.password !== cfg.password);
   assert.deepEqual(c.connections, {});
+  console.log("Checking pairing through a simulated HTTPS proxy, phone writes and revocation");
+  const stopped = once(server, "exit");
+  server.kill("SIGTERM");
+  await stopped;
+  const origin = "https://journal.example.org";
+  command(["phone", origin]);
+  await startServer();
+  assert.equal((await fetchLocal("/api/phones", undefined, {}, origin)).status, 401);
+  assert.equal((await fetchLocal("/api/phones", basic, {}, base)).status, 403);
+  const invitation = await fetchLocal("/api/phones", basic, {}, origin);
+  assert.equal(invitation.status, 200);
+  const { link } = await invitation.json();
+  const code = new URL(link).hash.slice("#digest-pair=".length);
+  const pair = () =>
+    fetch(base + "/api/phones/pair", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ server: origin + "/", code, platform: "iPhone" }),
+    });
+  const response = await pair();
+  assert.equal(response.status, 200);
+  assert.equal((await pair()).status, 401);
+  const cookieHeader = response.headers.get("set-cookie");
+  for (const flag of ["HttpOnly", "Secure", "SameSite=strict"]) assert(cookieHeader?.includes(flag));
+  const cookie = cookieHeader.split(";")[0];
+  const phone = (route, method = "GET", body) =>
+    fetch(base + route, {
+      method,
+      headers: { cookie, origin, "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  assert.equal((await phone("/")).status, 200);
+  assert.equal((await phone("/api/photos/" + photoId)).status, 200);
+  assert.equal((await phone("/api/phones", "POST", {})).status, 403);
+  const entry = {
+    id: randomUUID(),
+    kind: "symptom",
+    title: "Test",
+    notes: "Example",
+    occurredAt: new Date().toISOString(),
+    details: { symptoms: ["Bloating"] },
+  };
+  assert.equal((await phone("/api/journal", "POST", entry)).status, 201);
+  assert((await journal()).entries.some((item) => item.id === entry.id));
+  const { current } = await (await phone("/api/phones")).json();
+  assert(current);
+  const revoke = await fetch(base + "/api/phones", {
+    method: "DELETE",
+    headers: { authorization: basic, origin, "content-type": "application/json" },
+    body: JSON.stringify({ id: current }),
+  });
+  assert.equal(revoke.status, 200);
+  assert.equal((await phone("/api/journal")).status, 401);
   console.log("Production smoke test passed.");
 } finally {
   if (server && server.exitCode === null) {

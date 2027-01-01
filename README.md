@@ -2,7 +2,7 @@
 
 A self-hosted food and gut journal for one person. Log a meal, attach a photo, record symptoms, and compare your timeline with sleep, glucose, workouts, or air quality. The journal works without an AI account, wearable, or cloud database.
 
-**[Connect a service](docs/connections.md)** · **[Use the journal](docs/journal.md)** · **[Back up or repair](docs/maintenance.md)** · **[Use a phone or server](docs/hosting.md)**
+**[Connect a service](docs/connections.md)** · **[Use the journal](docs/journal.md)** · **[Back up or repair](docs/maintenance.md)** · **[iPhone & Android](mobile/README.md)** · **[Hosting](docs/hosting.md)**
 
 ## Start in three commands
 
@@ -21,6 +21,12 @@ Using a downloaded ZIP? Extract it, open a terminal in the folder containing `pa
 3. Choose **Meal or snack** or **How you’re feeling** and save an entry. Refresh to check that it persisted. **Settings** lets you personalize logging shortcuts. **Connections** shows optional integrations and their setup commands.
 
 Leave the terminal open while using Digest. Press Ctrl+C to stop it, then run `npm start` again whenever you want. For automatic startup, see [hosting](docs/hosting.md).
+
+## Log from your phone
+
+[Install Digest for iPhone or Android](mobile/README.md) and open **Connections → Pair a phone** on your computer. Scan the one-use code in the app. The apps need a private HTTPS address reachable from both devices. Run `npm run phone` for setup instructions.
+
+Long-press the app icon to start a log or open Routine. The journal shows shortcuts for current and as-needed items and the latest event you recorded today. Both devices use the same server, so keep it online when logging.
 
 ## Connect only what you want
 

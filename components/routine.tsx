@@ -1,4 +1,5 @@
 "use client";
+import type { JournalEntry } from "@/lib/journal";
 import { useState } from "react";
 import { NutrientFields } from "@/components/nutrient-fields";
 import { DoseFields } from "@/components/dose-fields";
@@ -12,16 +13,37 @@ function newId() {
   const h = Array.from(b, (v) => v.toString(16).padStart(2, "0")).join("");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
+function newItem(): Item {
+  return { ...substanceInput.parse({ id: newId(), name: "New item", category: "medicine" }), name: "" };
+}
+function LastEvent({ events, item }: { events: JournalEntry[]; item: Substance }) {
+  const last = events.find((e) => e.kind === "medication" && e.details.substanceId === item.id);
+  if (!last) return null;
+  const time = new Date(last.occurredAt).toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: process.env.NEXT_PUBLIC_DIGEST_TIMEZONE || "UTC",
+  });
+  return (
+    <div className="routine-last">
+      Today · {last.details.change?.replaceAll("_", " ") ?? "Logged"} at {time}
+    </div>
+  );
+}
 export function Routine({
   items,
   onSave,
   onLog,
+  startNew = false,
+  events = [],
 }: {
+  startNew?: boolean;
+  events?: JournalEntry[];
   items: Substance[];
   onSave: (item: Item) => Promise<void>;
   onLog: (item: Substance) => void;
 }) {
-  const [edit, setEdit] = useState<Item | null>(null),
+  const [edit, setEdit] = useState<Item | null>(() => (startNew ? newItem() : null)),
     [filter, setFilter] = useState("all"),
     [query, setQuery] = useState(""),
     [busy, setBusy] = useState(false),
@@ -37,6 +59,10 @@ export function Routine({
   );
   async function save() {
     if (!edit) return;
+    if (!edit.name.trim()) {
+      setError("Enter the item name.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -50,17 +76,17 @@ export function Routine({
   }
   return (
     <>
-      <section className="page-heading">
+      <section className="page-heading routine-heading">
         <div>
           <span className="eyebrow">YOUR MEDICINES, SUPPLEMENTS & SUBSTANCES</span>
-          <h1>Your routine, in context.</h1>
+          <h1>Your routine</h1>
           <p>A saved list of items. A separate record of what you actually take.</p>
         </div>
         <button
           className="btn primary"
           onClick={() => {
             setError("");
-            setEdit(substanceInput.parse({ id: newId(), name: "New item", category: "medicine" }));
+            setEdit(newItem());
           }}
         >
           <Plus size={17} /> Add item
@@ -99,8 +125,8 @@ export function Routine({
       <div className="info-box routine-info">
         <Pill size={17} />
         <p>
-          Starting items retain their source and confirmation status. A purchase or past discussion is not a
-          taken dose. Record an event to add it to your timeline.
+          Choose Current or As needed for a shortcut on the journal. Save an event separately to record what
+          happened.
         </p>
       </div>
       <div className="routine-grid">
@@ -115,6 +141,7 @@ export function Routine({
               </span>
             </div>
             <h2>{s.name}</h2>
+            <LastEvent events={events} item={s} />
             {s.formulation && <p>{s.formulation}</p>}
             <dl>
               <dt>Usual recorded amount</dt>
@@ -193,6 +220,7 @@ export function Routine({
               <label>
                 Name
                 <input
+                  placeholder="Item name"
                   maxLength={180}
                   value={edit.name}
                   onChange={(e) => setEdit({ ...edit, name: e.target.value })}

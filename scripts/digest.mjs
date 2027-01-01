@@ -277,6 +277,8 @@ async function main() {
         await setup({ fix: true });
       }
       return doctor();
+    case "phone":
+      return (await import("./phone.mjs")).configurePhone(option);
     case "password": {
       const c = load();
       requireThat(process.stdout.isTTY, "Show the password only in a private terminal.");

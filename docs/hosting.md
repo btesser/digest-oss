@@ -20,8 +20,8 @@ The default address works only on the host. To use multiple devices, run one cop
 
 1. On the host, clone the project and run `npm run setup` as an unprivileged user. For a remote server, explicitly choose the journal time zone before setup. Save its generated login.
 2. Arrange private DNS and restrict inbound access to your intended devices. Configure your existing HTTPS proxy to forward to `127.0.0.1:4310`. Pass Host, Origin, Authorization and cookies through. Support request bodies of at least 5 MB and timeouts over 90 seconds for photo review. Disable caching and avoid logging request bodies, private URLs, tokens or cookies.
-3. In the private `settings.json`, add a top-level `"origin": "https://journal.example.org"` using your actual origin with no trailing slash. Preserve existing fields. Restart and check that a signed-out request to `/api/journal` returns 401.
-4. Visit the HTTPS origin and check that you can save an entry. Use the browser’s **Add to Home Screen** action if desired. The service worker does not cache journal records for offline use.
+3. Stop the server, then run `npm run phone -- https://journal.example.org` with your actual HTTPS origin. Restart and check that a signed-out request to `/api/journal` returns 401. Changing the origin disconnects any previously paired phones.
+4. Visit the HTTPS origin and check that you can save an entry. For the [iPhone and Android apps](../mobile/README.md), choose **Connections → Pair a phone** and scan the code on the phone. Browser users can also use **Add to Home Screen**. The service worker does not cache journal records for offline use.
 
 An example route for an existing Caddy installation is below. Configure your network restrictions and certificate separately. Do not open a public port just to use the phone app.
 

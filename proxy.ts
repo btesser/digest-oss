@@ -1,3 +1,4 @@
+import { phoneCookie, phoneId } from "./lib/phones.mts";
 import { NextResponse, type NextRequest } from "next/server";
 import { airAuthorized, browserAuthorized, foodMarbleAuthorized } from "./lib/vps-auth.mts";
 import {
@@ -21,6 +22,19 @@ export function proxy(request: NextRequest) {
     foodMarbleAuthorized(request.headers.get("authorization"))
   )
     return NextResponse.next();
+  if (request.method === "POST" && request.nextUrl.pathname === "/api/phones/pair")
+    return NextResponse.next();
+  const phone = request.cookies.get(phoneCookie)?.value;
+  if (phoneId(phone)) return NextResponse.next();
+  if (phone || request.headers.get("user-agent")?.includes("DigestMobile/")) {
+    return NextResponse.json(
+      { error: "Reconnect your phone in Digest." },
+      {
+        status: 401,
+        headers: { "Cache-Control": "private, no-store" },
+      },
+    );
+  }
   if (passkeysEnabled()) {
     const { pathname, search } = request.nextUrl;
     if (
