@@ -19,6 +19,7 @@ Stop the dev server before running the following checks. The smoke test builds i
 npm test
 npm run typecheck
 npm run smoke
+python3 tests/terminal.py
 npm audit --audit-level=high
 ```
 

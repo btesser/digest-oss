@@ -54,7 +54,6 @@ async function question(message, hidden = false) {
     process.stdin.isTTY && process.stdout.isTTY,
     "Open a private terminal to configure this connection.",
   );
-  process.stdout.write(message + " ");
   const sink = new Writable({
     write(chunk, encoding, done) {
       done();
@@ -67,7 +66,12 @@ async function question(message, hidden = false) {
     historySize: 0,
   });
   try {
-    return (await rl.question("")).trim();
+    // Put the terminal in no-echo mode before displaying the prompt. A paste
+    // can arrive immediately, even before the next turn of the event loop.
+    requireThat(!hidden || process.stdin.isRaw, "Cannot hide input in this terminal.");
+    const answer = rl.question(hidden ? "" : message + " ");
+    if (hidden) process.stdout.write(message + " ");
+    return (await answer).trim();
   } finally {
     rl.close();
     if (hidden) console.log();

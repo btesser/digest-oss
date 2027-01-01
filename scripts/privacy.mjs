@@ -19,6 +19,7 @@ const sources = [
   /^(app|components|lib|db)\/[\w./[\]-]+\.(css|tsx?|mts)$/,
   /^scripts\/(whoop\/)?[\w-]+\.(mjs|mts|py)$/,
   /^tests\/[\w.-]+\.mjs$/,
+  /^tests\/terminal\.py$/,
   /^drizzle\/\d{4}_[\w-]+\.sql$/,
   /^public\/(favicon\.svg|food-art\/[a-z]+\.svg|manifest\.webmanifest|sw\.js)$/,
   /^docs\/[\w-]+\.md$/,
