@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#faf8f1">
+  <meta name="description" content="Try a week in Digest, an open-source food and gut journal. Log sample meals, follow symptoms and explore trends before setting up your own private journal.">
+  <meta property="og:title" content="Digest · A food &amp; gut journal that stays yours">
+  <meta property="og:description" content="Explore an interactive sample week, then start your own self-hosted journal.">
+  <meta property="og:image" content="https://btesser.github.io/digest-oss/demo/cover.jpg">
+  <title>Digest · A self-hosted food &amp; gut journal</title>
+  <link rel="icon" href="./demo/leaf.svg">
+  <link rel="stylesheet" href="./demo/site.css">
+  <script type="module" src="./demo/site.js"></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <g id="leaf"><path d="M5 19C4 10 7 5 20 4c1 11-4 16-12 14M4 21c2-5 6-9 12-13m-7 6v-4m2 2 4 1"/></g>
+      <g id="github" fill="currentColor" stroke="none"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.2.69-3.87-1.36-3.87-1.36-.53-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.09 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.35.95.11-.74.41-1.25.74-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.24 2.76.12 3.05a4.47 4.47 0 0 1 1.18 3.09c0 4.42-2.69 5.39-5.25 5.68.42.36.78 1.06.78 2.14v3.16c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .7Z"/></g>
+      <g id="out"><path d="M5 19 19 5M6 5h13v13"/></g>
+      <g id="right"><path d="M4 12h16m-7-7 7 7-7 7"/></g>
+      <g id="down"><path d="M12 4v16m-7-7 7 7 7-7"/></g>
+      <g id="terminal"><path d="m4 5 7 7-7 7m9-1h7"/></g>
+      <g id="book"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></g>
+      <g id="apple"><path d="M12 8c4-3 10-1 9 5-1 5-3 10-7 8q-2-1-4 0c-4 2-6-3-7-8-1-6 5-8 9-5Zm0 0c0-2-1-4-3-5m4 2c0-2 2-3 5-3-1 2-3 3-5 3Z"/></g>
+      <g id="chart"><path d="M5 20v-6m7 6V4m7 16V9" stroke-width="2.6"/></g>
+      <g id="reset"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></g>
+      <g id="add"><path d="M4 12h16M12 4v16"/></g>
+      <g id="close"><path d="m5 5 14 14M19 5 5 19"/></g>
+      <g id="prev"><path d="m15 6-6 6 6 6"/></g>
+      <g id="next"><path d="m9 6 6 6-6 6"/></g>
+      <g id="meal"><path d="M3 3v6a3.5 3.5 0 0 0 7 0V3M6.5 3v18m13 0V3c-4 1-5 6-5 11h5"/></g>
+      <g id="symptom"><path d="M2 12h5l3-9 4 18 3-9h5"/></g>
+      <g id="bowel"><path d="M12 2C9 7 5 10 5 14a7 7 0 0 0 14 0c0-4-4-7-7-12Z"/></g>
+      <g id="shield"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5l8-3ZM8 11l3 3 5-5"/></g>
+      <g id="phone"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></g>
+      <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v.5"/></g>
+    </defs>
+  </svg>
+  <header class="wrap">
+    <a class="brand" href="./" aria-label="Digest home">
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#leaf"/></svg></span>digest<b>.</b>
+    </a>
+    <nav aria-label="Site">
+      <a href="#demo">Demo</a>
+      <a href="#features">Features</a>
+      <a href="#setup">Setup</a>
+      <a class="github" href="https://github.com/btesser/digest-oss"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg>GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#out"/></svg></a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>A food &amp; gut journal<br><em>that stays yours.</em></h1>
+        <p>Log meals, track symptoms, and spot patterns in a private, open-source journal you host yourself.</p>
+        <div class="actions">
+          <a href="#demo" class="button primary">Try the demo <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#down"/></svg></a>
+          <a href="#setup" class="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#terminal"/></svg>Get started</a>
+        </div>
+      </div>
+      <img src="./demo/breakfast.webp" alt="Watercolor of a berry yogurt bowl, a gingham napkin and an open journal" width="1774" height="887" fetchpriority="high">
+    </section>
+    <section id="demo" aria-label="Interactive demo" tabindex="-1">
+      <div class="toolbar">
+        <nav aria-label="Demo views">
+          <button data-view="journal" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#book"/></svg>Journal</button>
+          <button data-view="foods" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#apple"/></svg>Foods</button>
+          <button data-view="insights" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chart"/></svg>Insights</button>
+        </nav>
+        <div class="demo-info">
+          <span>Sample data</span>
+          <button id="restore" aria-label="Reset demo" title="Restore the original week"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#reset"/></svg>Reset</button>
+        </div>
+      </div>
+      <div id="view">
+        <noscript>Enable JavaScript to explore the sample journal.</noscript>
+      </div>
+    </section>
+    <p class="caption">This demo uses fictional entries. Changes stay in this tab and disappear on refresh.</p>
+    <section id="features">
+      <h2>Inside your own journal</h2>
+      <div class="columns">
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#book"/></svg>
+          <h3>Keep the details</h3>
+          <p>Attach a meal photo, reuse a recipe, or record how you felt. Read it all back in one timeline.</p>
+          <a href="https://github.com/btesser/digest-oss/blob/main/docs/journal.md">Journal guide <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#right"/></svg></a>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#phone"/></svg>
+          <h3>Log from your phone</h3>
+          <p>Pair an iPhone or Android device over private HTTPS. A shortcut takes you straight to a new entry.</p>
+          <a href="https://github.com/btesser/digest-oss/blob/main/mobile/README.md">Mobile setup <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#right"/></svg></a>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#shield"/></svg>
+          <h3>Choose what connects</h3>
+          <p>Keep your journal on your computer. Bring in sleep, glucose, or air quality data when you want more context.</p>
+          <a href="https://github.com/btesser/digest-oss/blob/main/docs/connections.md">Optional connections <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#right"/></svg></a>
+        </article>
+      </div>
+    </section>
+    <section id="setup">
+      <div>
+        <h2>Start your journal</h2>
+        <p>Use Git and Node.js 24.12+ with npm on macOS, Linux, or WSL. Open the local address printed in your terminal and sign in as <strong>digest</strong> with the generated password.</p>
+        <a href="https://github.com/btesser/digest-oss#start-in-three-commands">Full setup guide <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#right"/></svg></a>
+      </div>
+      <div class="snippet">
+        <button id="copy-command" aria-label="Copy setup commands" title="Copy setup commands"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#copy"/></svg></button>
+        <pre><code>git clone https://github.com/btesser/digest-oss.git
+cd digest-oss
+npm start</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Digest is for personal recordkeeping and does not provide medical advice.</span>
+    <a href="https://github.com/btesser/digest-oss/blob/main/SECURITY.md">Privacy &amp; security</a>
+    <a href="https://github.com/btesser/digest-oss/blob/main/LICENSE">MIT license</a>
+  </footer>
+  <dialog aria-labelledby="dialog-title">
+    <form autocomplete="off">
+      <div class="heading">
+        <h2 id="dialog-title"></h2>
+        <button type="button" class="circle" aria-label="Close editor" id="cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <p id="dialog-date"></p>
+      <div id="editor"></div>
+      <div class="actions">
+        <button type="button" class="delete" id="remove">Delete entry</button>
+        <button class="button primary" type="submit">Save entry</button>
+      </div>
+    </form>
+  </dialog>
+  <div role="status" id="status"></div>
+</body>
+</html>

@@ -30,11 +30,16 @@ const sources = [
   /^drizzle\/\d{4}_[\w-]+\.sql$/,
   /^public\/(favicon\.svg|food-art\/[a-z]+\.svg|manifest\.webmanifest|sw\.js)$/,
   /^docs\/[\w-]+\.md$/,
+  /^docs\/(\.nojekyll|index\.html|demo\/(leaf\.svg|site\.css|site\.js|week\.js))$/,
   /^\.github\/(workflows\/checks\.yml|dependabot\.yml|ISSUE_TEMPLATE\.md)$/,
   /^\.githooks\/pre-commit$/,
 ];
-// Approved icons are generated from the leaf vector. Never accept arbitrary photos in their place.
-const icons = new Map([
+// Only reviewed icons, artwork and synthetic demo captures may bypass the text checks.
+const reviewedAssets = new Map([
+  ["docs/demo/breakfast.webp", "6d06a7f1583e40e07594c0cd72e4fe111241c3748e9af8cb1a76ec631131d1b3"],
+  ["docs/demo/foods.webp", "1aa48ceeec586484fbe62722bba6800ff2b1f1423f9053fdf89aedacb6f5d7f3"],
+  ["docs/demo/cover.jpg", "1805f895675c5db567ab1e3d260f111fc72373518c86e4e4f5a559db997829fe"],
+  ["docs/demo/journal.png", "4207e498a86fd44a7a01b8202fbb8e09c2426186c660ebdf289839fae6bf0118"],
   [
     "mobile/ios/Digest/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
     "a0ac33d92295d52ba913fc021cb55d1fc8ce7c208801edc739d1d784bb225030",
@@ -73,13 +78,13 @@ for (const [i, entry] of entries.entries()) {
     fail(i, "unexpected file type");
     continue;
   }
-  if (!top.has(file) && !sources.some((rule) => rule.test(file)) && !icons.has(file)) {
+  if (!top.has(file) && !sources.some((rule) => rule.test(file)) && !reviewedAssets.has(file)) {
     fail(i, "file outside the public source list");
     continue;
   }
   const bytes = git("cat-file", "blob", id);
-  if (icons.has(file)) {
-    if (createHash("sha256").update(bytes).digest("hex") !== icons.get(file))
+  if (reviewedAssets.has(file)) {
+    if (createHash("sha256").update(bytes).digest("hex") !== reviewedAssets.get(file))
       fail(i, "unreviewed binary asset");
     continue;
   }

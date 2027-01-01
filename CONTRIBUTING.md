@@ -29,9 +29,15 @@ npm audit --audit-level=high
 - Schema changes need a new ordered SQL migration in `drizzle/`. Keep migrations schema-only and idempotent via the migration ledger. Avoid editing applied migrations.
 - Setup, backup and integration orchestration are under `scripts/`. Keep optional credentials out of the build and pass only the settings a child process needs.
 
+## Public demo
+
+GitHub Pages serves the `docs/` folder from `main`. To preview it without starting Digest, run `python3 -m http.server 8413 --bind 127.0.0.1 --directory docs` and open [the local demo](http://127.0.0.1:8413/).
+
+Keep the demo independent of the server, storage and external services. Use only invented entries in `docs/demo/week.js`. Check that changing a portion updates Journal and Insights, that Foods can add an entry, and that a refresh restores the sample week. Never use a screenshot from a personal installation.
+
 ## Before a commit
 
-Stage specific files and inspect `git diff --cached` and `git diff --cached --name-status`. Run `npm run privacy` to scan the index. Check each matched item by its position in `git ls-files`. The check allows reviewed source formats and the reviewed web and iPhone application icons. When adding a file type, explicitly review its contents and update the allowlist. Inspect fixtures and comments for personal details even when the check passes.
+Stage specific files and inspect `git diff --cached` and `git diff --cached --name-status`. Run `npm run privacy` to scan the index. Check each matched item by its position in `git ls-files`. The check allows reviewed source formats and specific reviewed icons, illustrations and demo captures. Binary files must match their exact paths and SHA-256 hashes in `scripts/privacy.mjs`. When adding a file type, explicitly review its contents and update the allowlist. Inspect fixtures and comments for personal details even when the check passes.
 
 To enable the local hook for this clone, run `git config --local core.hooksPath .githooks`. It also runs Gitleaks on staged changes when installed. Check your Git author name and email before publishing. CI checks committed files after a push, so local review matters.
 

@@ -52,3 +52,9 @@ credentials/
 .codex/
 !/public/icon-192.png
 !/public/icon-512.png
+
+# Reviewed illustrations and synthetic demo captures only.
+!/docs/demo/breakfast.webp
+!/docs/demo/foods.webp
+!/docs/demo/cover.jpg
+!/docs/demo/journal.png
